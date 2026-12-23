@@ -1,3 +1,4 @@
+import { assetUrl } from '../../utils/format';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -71,7 +72,7 @@ export function AboutPage() {
           >
             <div className="aspect-[3/4] overflow-hidden bg-[#EFEAE1]">
               <img
-                src="/images/about-atelier.jpg"
+                src={assetUrl("/images/about-atelier.jpg")}
                 alt="Không gian trưng bày Mộc Hoa Atelier ngập tràn ánh sáng tự nhiên"
                 className="h-full w-full object-cover"
               />
@@ -90,7 +91,7 @@ export function AboutPage() {
           >
             <div className="aspect-[4/3] overflow-hidden bg-[#EFEAE1]">
               <img
-                src="/images/brand-story.jpg"
+                src={assetUrl("/images/brand-story.jpg")}
                 alt="Nghệ nhân cắm hoa tại bàn gỗ phủ vải linen"
                 className="h-full w-full object-cover"
               />
@@ -170,7 +171,7 @@ export function AboutPage() {
           <div className="lg:col-span-7">
             <div className="aspect-[4/3] overflow-hidden bg-[#EFEAE1]">
               <img
-                src="/images/atelier-craft-detail.jpg"
+                src={assetUrl("/images/atelier-craft-detail.jpg")}
                 alt="Chi tiết bình hoa hồng vườn thủ công tại xưởng Mộc Hoa"
                 loading="lazy"
                 className="h-full w-full object-cover"

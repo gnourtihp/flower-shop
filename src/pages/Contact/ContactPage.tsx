@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { Accordion, type AccordionItem } from '../../components/common/Accordion';
 import { PageTransition } from '../../components/common/PageTransition';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { cn } from '../../utils/format';
+import {cn, assetUrl } from '../../utils/format';
 
 const contactSchema = z.object({
   fullName: z.string().trim().min(2, 'Vui lòng nhập họ và tên.'),
@@ -183,7 +183,7 @@ export function ContactPage() {
 
             <div className="aspect-[4/3] overflow-hidden bg-[#EFEAE1]">
               <img
-                src="/images/about-atelier.jpg"
+                src={assetUrl("/images/about-atelier.jpg")}
                 alt="Không gian Mộc Hoa Atelier"
                 className="h-full w-full object-cover"
               />

@@ -1,3 +1,4 @@
+import { assetUrl } from '../../utils/format';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -28,7 +29,7 @@ export function HomePage() {
           className="absolute inset-0"
         >
           <img
-            src="/images/hero-boutique.jpg"
+            src={assetUrl("/images/hero-boutique.jpg")}
             alt="Bình hoa nghệ thuật tại Mộc Hoa Atelier"
             className="h-full w-full object-cover object-center lg:object-[62%_center]"
           />
@@ -213,7 +214,7 @@ export function HomePage() {
           >
             <div className="aspect-[4/3] overflow-hidden bg-[#EFEAE1]">
               <img
-                src="/images/brand-story.jpg"
+                src={assetUrl("/images/brand-story.jpg")}
                 alt="Nghệ nhân đang cắm hoa thủ công tại xưởng Mộc Hoa Atelier"
                 loading="lazy"
                 className="h-full w-full object-cover"
@@ -281,7 +282,7 @@ export function HomePage() {
       {/* 5. Moody Editorial CTA Section */}
       <section className="relative overflow-hidden bg-[#292B26]">
         <img
-          src="/images/cta-floral.jpg"
+          src={assetUrl("/images/cta-floral.jpg")}
           alt="Đặt thiết kế hoa theo yêu cầu tại Mộc Hoa Atelier"
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover object-right opacity-85"
