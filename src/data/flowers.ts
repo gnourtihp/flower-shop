@@ -73,7 +73,7 @@ export const flowerProducts: FlowerProduct[] = [
         thumbnail: assetUrl('/images/rose-pure-white.jpg'),
         images: [
           assetUrl('/images/rose-pure-white.jpg'),
-          assetUrl('/images/rose-classic-red-detail.jpg'),
+          assetUrl('/images/rose-pure-white-detail.jpg'),
           assetUrl('/images/about-atelier.jpg'),
         ],
         flowerComposition: '16 cành hồng trắng kem, lá ô-liu và bạch đàn mảnh',

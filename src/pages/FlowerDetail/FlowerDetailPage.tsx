@@ -30,22 +30,18 @@ export function FlowerDetailPage() {
   if (!product) {
     return (
       <PageTransition>
-        <section className="mx-auto flex min-h-[65vh] max-w-4xl flex-col items-center justify-center px-6 py-36 text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#85847D]">
+        <section className="mx-auto flex min-h-[65vh] max-w-4xl flex-col items-center justify-center px-6 py-32 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#666666]">
             404 · Không tìm thấy
           </p>
-          <h1 className="mt-4 font-serif text-4xl text-[#292B26] sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-bold text-black sm:text-4xl">
             Mẫu hoa này không tồn tại
           </h1>
-          <p className="mt-4 max-w-md text-sm text-[#85847D]">
-            Có thể đường dẫn đã thay đổi hoặc mẫu hoa tạm ngừng theo mùa. Mời bạn xem các thiết
-            kế đang có tại bộ sưu tập.
-          </p>
           <Link
             to="/collections"
-            className="mt-8 inline-flex h-12 items-center gap-2 bg-[#405343] px-7 text-xs font-medium uppercase tracking-[0.14em] text-[#F8F6F1] transition-colors hover:bg-[#314033]"
+            className="mt-7 inline-flex h-11 items-center gap-2 bg-black px-6 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#333333]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
             Quay lại bộ sưu tập
           </Link>
         </section>
@@ -70,28 +66,25 @@ export function FlowerDetailPage() {
   const relatedProducts = [
     ...flowerProducts.filter((p) => p.slug !== product.slug && p.category === product.category),
     ...flowerProducts.filter((p) => p.slug !== product.slug && p.category !== product.category),
-  ].slice(0, 3);
+  ].slice(0, 4);
 
   const accordionItems: AccordionItem[] = [
     {
       id: 'flowers',
       title: 'Loại hoa & Phong cách thiết kế',
       content: (
-        <div className="space-y-3">
-          <div>
-            <p className="font-medium text-[#292B26]">Các loài hoa chính:</p>
-            <ul className="mt-1.5 list-inside list-disc space-y-1 text-[#57564F]">
-              {product.details.flowerTypes.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          </div>
+        <div className="space-y-2.5">
+          <ul className="list-inside list-disc space-y-1">
+            {product.details.flowerTypes.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
           <p>
-            <strong className="font-medium text-[#292B26]">Phong cách cắm:</strong>{' '}
+            <strong className="font-semibold text-black">Phong cách:</strong>{' '}
             {product.details.arrangementStyle}
           </p>
           <p>
-            <strong className="font-medium text-[#292B26]">Kích thước tham khảo:</strong>{' '}
+            <strong className="font-semibold text-black">Kích thước:</strong>{' '}
             {product.details.dimensions}
           </p>
         </div>
@@ -104,9 +97,9 @@ export function FlowerDetailPage() {
     },
     {
       id: 'care',
-      title: 'Hướng dẫn chăm sóc giữ hoa tươi lâu',
+      title: 'Hướng dẫn chăm sóc',
       content: (
-        <ul className="list-inside list-disc space-y-1.5">
+        <ul className="list-inside list-disc space-y-1">
           {product.details.careInstructions.map((tip) => (
             <li key={tip}>{tip}</li>
           ))}
@@ -115,21 +108,24 @@ export function FlowerDetailPage() {
     },
     {
       id: 'custom',
-      title: 'Tùy chỉnh theo yêu cầu riêng',
+      title: 'Tùy chỉnh theo yêu cầu',
       content: <p>{product.details.customization}</p>,
     },
   ];
 
   return (
     <PageTransition>
-      <section className="mx-auto max-w-7xl px-6 pb-20 pt-28 lg:px-10 lg:pb-28 lg:pt-32">
+      <section className="mx-auto max-w-[1440px] px-0 pb-16 pt-12 md:px-6 md:pt-20 lg:px-8">
         {/* Breadcrumb */}
-        <nav aria-label="Đường dẫn" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#85847D]">
-          <Link to="/" className="transition-colors hover:text-[#405343]">
+        <nav
+          aria-label="Đường dẫn"
+          className="mb-4 flex flex-wrap items-center gap-1.5 px-4 pt-3 text-[11px] text-[#666666] md:mb-6 md:px-0 md:pt-0"
+        >
+          <Link to="/" className="hover:text-black hover:underline">
             Trang chủ
           </Link>
           <span>/</span>
-          <Link to="/collections" className="transition-colors hover:text-[#405343]">
+          <Link to="/collections" className="hover:text-black hover:underline">
             Bộ sưu tập
           </Link>
           {category && (
@@ -137,133 +133,147 @@ export function FlowerDetailPage() {
               <span>/</span>
               <Link
                 to={`/collections?category=${category.id}`}
-                className="transition-colors hover:text-[#405343]"
+                className="hover:text-black hover:underline"
               >
                 {category.name}
               </Link>
             </>
           )}
           <span>/</span>
-          <span className="text-[#292B26]">{product.name}</span>
+          <span className="text-black">{product.name}</span>
         </nav>
 
-        {/* Main 2-column Showcase */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left: Interactive Gallery */}
-          <div className="lg:col-span-6">
-            <div className="lg:sticky lg:top-28">
-              <ProductGallery
-                key={selectedVariant.id}
-                images={selectedVariant.images}
-                productName={product.name}
-                variantName={selectedVariant.name}
-              />
-            </div>
+        {/* Main Uniqlo Split: Left 2-col Photo Grid / Right Sticky Info */}
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10 lg:gap-14">
+          {/* Left: Gallery */}
+          <div className="md:col-span-7">
+            <ProductGallery
+              key={selectedVariant.id}
+              images={selectedVariant.images}
+              productName={product.name}
+              variantName={selectedVariant.name}
+            />
           </div>
 
-          {/* Right: Info, Variant Selector, Booking CTA, Accordion */}
-          <div className="lg:col-span-6">
-            <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-[#85847D]">
-              <span>{category?.name}</span>
-              <span className="h-1 w-1 rounded-full bg-[#C99D9B]" aria-hidden="true" />
-              <span>{product.englishName}</span>
-            </div>
-
-            <h1 className="mt-3 font-serif text-4xl leading-[1.1] text-[#292B26] sm:text-5xl">
-              {product.name}
-            </h1>
-
-            <motion.div
-              key={selectedVariant.id}
-              initial={{ opacity: 0.4, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="mt-5 flex items-baseline gap-4 border-b border-[#DED8CC] pb-6"
-            >
-              <span className="font-serif text-3xl text-[#405343] sm:text-[2.1rem]">
-                {formatPrice(selectedVariant.price)}
-              </span>
-              <span className="text-xs text-[#85847D]">
-                Giá tham khảo cho phiên bản {selectedVariant.name}
-              </span>
-            </motion.div>
-
-            <p className="mt-6 text-[15px] leading-[1.8] text-[#57564F]">
-              {product.description}
-            </p>
-
-            {/* Interactive Variant Selector */}
-            <div className="mt-9">
-              <VariantSelector
-                variants={product.variants}
-                selectedVariantId={selectedVariant.id}
-                onSelect={handleVariantSelect}
-              />
-            </div>
-
-            {/* Primary Booking CTA */}
-            <div className="mt-9 space-y-3">
-              <button
-                id="detail-booking-cta"
-                type="button"
-                onClick={handleBookNow}
-                className="flex h-14 w-full items-center justify-center gap-3 bg-[#405343] px-8 text-[12px] font-medium uppercase tracking-[0.18em] text-[#F8F6F1] transition-colors duration-300 hover:bg-[#314033]"
-              >
-                Yêu cầu đặt hoa
-                <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-              </button>
-              <p className="text-center text-xs text-[#85847D]">
-                Chuyển đến biểu mẫu yêu cầu đặt hoa với mẫu{' '}
-                <strong className="font-medium text-[#292B26]">{product.name}</strong> ({selectedVariant.name})
+          {/* Right: Sticky Product Details */}
+          <div className="px-4 md:col-span-5 md:px-0">
+            <div className="md:sticky md:top-20">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#666666]">
+                {category?.name} · {product.englishName}
               </p>
-            </div>
 
-            {/* Subtle Service Highlights */}
-            <div className="mt-8 grid grid-cols-1 gap-4 border-y border-[#DED8CC] py-5 sm:grid-cols-3">
-              <div className="flex items-start gap-2.5 text-xs text-[#57564F]">
-                <Flower2 className="mt-0.5 h-4 w-4 shrink-0 text-[#405343]" strokeWidth={1.5} />
-                <span>Hoa tươi nhập mới & tuyển chọn mỗi sáng</span>
-              </div>
-              <div className="flex items-start gap-2.5 text-xs text-[#57564F]">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#405343]" strokeWidth={1.5} />
-                <span>{product.details.leadTime}</span>
-              </div>
-              <div className="flex items-start gap-2.5 text-xs text-[#57564F]">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#405343]" strokeWidth={1.5} />
-                <span>Gửi ảnh duyệt trước khi giao tận nơi</span>
-              </div>
-            </div>
+              <h1 className="mt-1.5 text-2xl font-bold leading-tight tracking-[-0.02em] text-black sm:text-3xl">
+                {product.name}
+              </h1>
 
-            {/* Clean Details Accordions */}
-            <div className="mt-10">
-              <Accordion items={accordionItems} defaultOpenId="flowers" />
+              <motion.div
+                key={selectedVariant.id}
+                initial={{ opacity: 0.5 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2 }}
+                className="mt-3 flex items-baseline gap-3 border-b border-[#E0E0E0] pb-4"
+              >
+                <span className="tabular-price text-2xl font-bold text-black sm:text-[1.75rem]">
+                  {formatPrice(selectedVariant.price)}
+                </span>
+                <span className="text-[12px] text-[#666666]">
+                  Phiên bản: {selectedVariant.name}
+                </span>
+              </motion.div>
+
+              <p className="mt-4 text-[13px] leading-relaxed text-[#444444]">
+                {product.description}
+              </p>
+
+              {/* Variant Selector */}
+              <div className="mt-6">
+                <VariantSelector
+                  variants={product.variants}
+                  selectedVariantId={selectedVariant.id}
+                  onSelect={handleVariantSelect}
+                />
+              </div>
+
+              {/* Primary Sharp Black CTA */}
+              <div className="mt-6">
+                <button
+                  id="detail-booking-cta"
+                  type="button"
+                  onClick={handleBookNow}
+                  className="flex h-12 w-full items-center justify-center gap-2 bg-black text-[12px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#333333]"
+                >
+                  Yêu cầu đặt hoa
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                </button>
+                <p className="mt-2 text-center text-[11px] text-[#666666]">
+                  Tự động điền mẫu <strong className="text-black">{product.name}</strong> (
+                  {selectedVariant.name})
+                </p>
+              </div>
+
+              {/* Service Specs */}
+              <div className="mt-6 space-y-2 border-y border-[#E0E0E0] py-4 text-[12px] text-[#444444]">
+                <div className="flex items-center gap-2.5">
+                  <Flower2 className="h-4 w-4 shrink-0 text-black" strokeWidth={1.5} />
+                  <span>Hoa tươi nhập mới & tuyển chọn mỗi sáng</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Clock className="h-4 w-4 shrink-0 text-black" strokeWidth={1.5} />
+                  <span>{product.details.leadTime}</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-black" strokeWidth={1.5} />
+                  <span>Gửi ảnh duyệt trước khi giao tận nơi</span>
+                </div>
+              </div>
+
+              {/* Accordions */}
+              <div className="mt-6">
+                <Accordion items={accordionItems} defaultOpenId="flowers" />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Related Products */}
-      <section className="border-t border-[#DED8CC] bg-[#EFEAE1]/40 py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      {/* Related Products — 4 col desktop / 2 col mobile */}
+      <section className="border-t border-[#E0E0E0] bg-white px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+        <div className="mx-auto max-w-[1440px]">
           <SectionHeading
-            eyebrow="Gợi ý dành cho bạn"
             title="Có thể bạn cũng yêu thích"
             action={
               <Link
                 to="/collections"
-                className="editorial-link text-[12px] font-medium uppercase tracking-[0.16em] text-[#405343]"
+                className="editorial-link text-[12px] font-semibold uppercase tracking-[0.1em] text-black"
               >
-                Xem tất cả <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                Xem tất cả <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
               </Link>
             }
           />
-          <div className="mt-12 grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 sm:gap-y-10 lg:grid-cols-4">
             {relatedProducts.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
           </div>
         </div>
       </section>
+
+      {/* Mobile Sticky Bottom Quick-Book Bar */}
+      <div className="fixed inset-x-0 bottom-[62px] z-30 flex items-center justify-between gap-3 border-t border-[#E0E0E0] bg-white/95 px-4 py-2.5 shadow-[0_-2px_10px_rgba(0,0,0,0.04)] backdrop-blur-md md:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-[11px] text-[#666666]">{selectedVariant.name}</p>
+          <p className="tabular-price text-[15px] font-bold text-black">
+            {formatPrice(selectedVariant.price)}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleBookNow}
+          className="h-10 shrink-0 bg-black px-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white"
+        >
+          Yêu cầu đặt hoa
+        </button>
+      </div>
     </PageTransition>
   );
 }

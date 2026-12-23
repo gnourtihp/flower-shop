@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '../../utils/format';
 
 interface ProductGalleryProps {
@@ -12,7 +12,7 @@ interface ProductGalleryProps {
 export function ProductGallery({ images, productName, variantName }: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number } | null>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const safeIndex = activeIndex < images.length ? activeIndex : 0;
   const currentImage = images[safeIndex] ?? images[0];
@@ -24,6 +24,20 @@ export function ProductGallery({ images, productName, variantName }: ProductGall
   const handleNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % images.length);
   }, [images.length]);
+
+  const openAt = (index: number) => {
+    setActiveIndex(index);
+    setLightboxOpen(true);
+  };
+
+  const handleMobileScroll = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    if (idx !== activeIndex && idx >= 0 && idx < images.length) {
+      setActiveIndex(idx);
+    }
+  };
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -40,108 +54,83 @@ export function ProductGallery({ images, productName, variantName }: ProductGall
     };
   }, [lightboxOpen, handlePrev, handleNext]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setZoomOrigin({ x, y });
-  };
-
   return (
-    <div className="space-y-4">
-      {/* Main Image Frame */}
-      <div
-        className="group relative aspect-[3/4] w-full overflow-hidden bg-[#EFEAE1]"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setZoomOrigin(null)}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.img
-            key={currentImage}
-            src={currentImage}
-            alt={`${productName} — ${variantName} (${activeIndex + 1})`}
-            initial={{ opacity: 0.4, scale: 1.02 }}
-            animate={{ opacity: 1, scale: zoomOrigin ? 1.18 : 1 }}
-            exit={{ opacity: 0.4 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            style={
-              zoomOrigin
-                ? { transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%` }
-                : undefined
-            }
-            onClick={() => setLightboxOpen(true)}
-            className="h-full w-full cursor-zoom-in object-cover object-center transition-transform duration-200"
-          />
-        </AnimatePresence>
-
-        {/* Fullscreen Button */}
-        <button
-          id="gallery-fullscreen-btn"
-          type="button"
-          onClick={() => setLightboxOpen(true)}
-          aria-label="Phóng to ảnh toàn màn hình"
-          className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center bg-[#F8F6F1]/90 text-[#292B26] backdrop-blur-sm transition-colors hover:bg-[#405343] hover:text-[#F8F6F1]"
-        >
-          <Expand className="h-4 w-4" strokeWidth={1.5} />
-        </button>
-
-        {/* Subtle Prev/Next Controls on multi-image gallery */}
-        {images.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Ảnh trước"
-              className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center bg-[#F8F6F1]/85 text-[#292B26] opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-[#405343] hover:text-[#F8F6F1]"
-            >
-              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Ảnh tiếp theo"
-              className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center bg-[#F8F6F1]/85 text-[#292B26] opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-[#405343] hover:text-[#F8F6F1]"
-            >
-              <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
-            </button>
-          </>
-        )}
-
-        {/* Counter */}
-        <div className="absolute bottom-4 left-4 bg-[#F8F6F1]/88 px-3 py-1 text-[11px] tracking-[0.14em] text-[#292B26] backdrop-blur-sm">
-          {String(activeIndex + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
-        </div>
+    <div>
+      {/* DESKTOP: Uniqlo-style 2-column stacked photo grid */}
+      <div className="hidden gap-2 md:grid md:grid-cols-2">
+        {images.map((img, idx) => (
+          <button
+            key={`${img}-${idx}`}
+            type="button"
+            onClick={() => openAt(idx)}
+            aria-label={`Phóng to ảnh ${idx + 1} của ${productName}`}
+            className={cn(
+              'group relative overflow-hidden bg-[#F4F4F4] focus-visible:outline-black',
+              idx === 0 && images.length % 2 === 1 ? 'md:col-span-2 aspect-[4/4]' : 'aspect-[3/4]'
+            )}
+          >
+            <img
+              src={img}
+              alt={`${productName} — ${variantName} (${idx + 1})`}
+              className="h-full w-full cursor-zoom-in object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+            />
+            <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center bg-white/90 text-black opacity-0 transition-opacity group-hover:opacity-100">
+              <Expand className="h-3.5 w-3.5" strokeWidth={1.6} />
+            </span>
+          </button>
+        ))}
       </div>
 
-      {/* Thumbnail Strip */}
-      {images.length > 1 && (
-        <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
-          {images.map((img, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={`${img}-${idx}`}
-                type="button"
-                aria-label={`Xem ảnh ${idx + 1}`}
-                aria-pressed={isActive}
-                onClick={() => setActiveIndex(idx)}
-                className={cn(
-                  'relative aspect-[3/4] overflow-hidden bg-[#EFEAE1] transition-all duration-200',
-                  isActive
-                    ? 'ring-1 ring-[#405343] ring-offset-2 ring-offset-[#F8F6F1]'
-                    : 'opacity-65 hover:opacity-100'
-                )}
-              >
-                <img
-                  src={img}
-                  alt={`${productName} thumbnail ${idx + 1}`}
-                  className="h-full w-full object-cover"
-                />
-              </button>
-            );
-          })}
+      {/* MOBILE: Full-width horizontal swipeable carousel */}
+      <div className="relative md:hidden">
+        <div
+          ref={carouselRef}
+          onScroll={handleMobileScroll}
+          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+        >
+          {images.map((img, idx) => (
+            <button
+              key={`mob-${img}-${idx}`}
+              type="button"
+              onClick={() => openAt(idx)}
+              className="aspect-[3/4] w-full shrink-0 snap-center overflow-hidden bg-[#F4F4F4]"
+            >
+              <img
+                src={img}
+                alt={`${productName} — ${variantName} (${idx + 1})`}
+                className="h-full w-full object-cover object-center"
+              />
+            </button>
+          ))}
         </div>
-      )}
+
+        {/* Image counter badge */}
+        <div className="pointer-events-none absolute bottom-3 right-3 bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white tabular-price">
+          {safeIndex + 1} / {images.length}
+        </div>
+
+        {/* Dot indicators */}
+        {images.length > 1 && (
+          <div className="mt-3 flex items-center justify-center gap-1.5">
+            {images.map((_, idx) => (
+              <button
+                key={`dot-${idx}`}
+                type="button"
+                aria-label={`Chuyển đến ảnh ${idx + 1}`}
+                onClick={() => {
+                  const el = carouselRef.current;
+                  if (el) el.scrollTo({ left: idx * el.clientWidth, behavior: 'smooth' });
+                  setActiveIndex(idx);
+                }}
+                className={cn(
+                  'h-1.5 transition-all',
+                  idx === safeIndex ? 'w-5 bg-black' : 'w-1.5 bg-[#C4C4C4]'
+                )}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Fullscreen Lightbox Modal */}
       <AnimatePresence>
@@ -150,9 +139,9 @@ export function ProductGallery({ images, productName, variantName }: ProductGall
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
             onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#292B26]/95 p-4 sm:p-10"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 sm:p-10"
             role="dialog"
             aria-modal="true"
             aria-label="Xem ảnh phóng to"
@@ -161,9 +150,9 @@ export function ProductGallery({ images, productName, variantName }: ProductGall
               type="button"
               onClick={() => setLightboxOpen(false)}
               aria-label="Đóng xem ảnh"
-              className="absolute right-6 top-6 flex h-11 w-11 items-center justify-center border border-[#F8F6F1]/25 text-[#F8F6F1] transition-colors hover:bg-[#F8F6F1] hover:text-[#292B26]"
+              className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center border border-white/30 text-white hover:bg-white hover:text-black"
             >
-              <X className="h-5 w-5" strokeWidth={1.5} />
+              <X className="h-5 w-5" strokeWidth={1.6} />
             </button>
 
             {images.length > 1 && (
@@ -175,9 +164,9 @@ export function ProductGallery({ images, productName, variantName }: ProductGall
                     handlePrev();
                   }}
                   aria-label="Ảnh trước"
-                  className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[#F8F6F1]/25 text-[#F8F6F1] transition-colors hover:bg-[#F8F6F1] hover:text-[#292B26] sm:left-8"
+                  className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/30 text-white hover:bg-white hover:text-black sm:left-8"
                 >
-                  <ChevronLeft className="h-5 w-5" strokeWidth={1.5} />
+                  <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
                 </button>
                 <button
                   type="button"
@@ -186,16 +175,16 @@ export function ProductGallery({ images, productName, variantName }: ProductGall
                     handleNext();
                   }}
                   aria-label="Ảnh tiếp theo"
-                  className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[#F8F6F1]/25 text-[#F8F6F1] transition-colors hover:bg-[#F8F6F1] hover:text-[#292B26] sm:right-8"
+                  className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/30 text-white hover:bg-white hover:text-black sm:right-8"
                 >
-                  <ChevronRight className="h-5 w-5" strokeWidth={1.5} />
+                  <ChevronRight className="h-5 w-5" strokeWidth={1.6} />
                 </button>
               </>
             )}
 
             <div
               onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[88vh] max-w-3xl flex-col items-center gap-4"
+              className="flex max-h-[88vh] max-w-3xl flex-col items-center gap-3"
             >
               <motion.img
                 key={currentImage}
@@ -203,13 +192,13 @@ export function ProductGallery({ images, productName, variantName }: ProductGall
                 alt={`${productName} — ${variantName}`}
                 initial={{ opacity: 0.4, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.25 }}
                 className="max-h-[78vh] w-auto object-contain"
               />
-              <div className="text-center text-[#F8F6F1]/85">
-                <p className="font-serif text-xl">{productName}</p>
-                <p className="mt-0.5 text-xs uppercase tracking-[0.18em] text-[#F8F6F1]/60">
-                  {variantName} · {activeIndex + 1} / {images.length}
+              <div className="text-center text-white">
+                <p className="text-sm font-semibold">{productName}</p>
+                <p className="mt-0.5 text-xs text-white/65">
+                  {variantName} · {safeIndex + 1} / {images.length}
                 </p>
               </div>
             </div>

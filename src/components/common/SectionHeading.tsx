@@ -23,13 +23,13 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        'flex flex-col gap-5',
-        align === 'center' ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between',
+        'flex flex-col gap-3',
+        align === 'center' ? 'items-center text-center' : 'sm:flex-row sm:items-end sm:justify-between',
         className
       )}
     >
@@ -37,8 +37,8 @@ export function SectionHeading({
         {eyebrow && (
           <p
             className={cn(
-              'mb-3 text-[11px] font-medium uppercase tracking-[0.22em]',
-              light ? 'text-[#DFC2C0]' : 'text-[#85847D]'
+              'mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]',
+              light ? 'text-white/75' : 'text-[#666666]'
             )}
           >
             {eyebrow}
@@ -46,8 +46,8 @@ export function SectionHeading({
         )}
         <h2
           className={cn(
-            'font-serif text-3xl leading-[1.15] tracking-[-0.01em] sm:text-4xl lg:text-[2.75rem]',
-            light ? 'text-[#F8F6F1]' : 'text-[#292B26]'
+            'text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl',
+            light ? 'text-white' : 'text-black'
           )}
         >
           {title}
@@ -55,8 +55,8 @@ export function SectionHeading({
         {subtitle && (
           <p
             className={cn(
-              'mt-4 text-sm leading-relaxed sm:text-[15px]',
-              light ? 'text-[#F8F6F1]/80' : 'text-[#85847D]'
+              'mt-2 text-[13px] leading-relaxed sm:text-[14px]',
+              light ? 'text-white/80' : 'text-[#666666]'
             )}
           >
             {subtitle}

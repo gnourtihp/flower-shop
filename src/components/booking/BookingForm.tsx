@@ -92,7 +92,6 @@ export function BookingForm({
     selectedProduct.variants.find((v) => v.id === watchedVariantId) ??
     selectedProduct.variants[0];
 
-  // Ensure variant always belongs to the currently selected product
   useEffect(() => {
     const belongs = selectedProduct.variants.some((v) => v.id === watchedVariantId);
     if (!belongs) {
@@ -100,7 +99,6 @@ export function BookingForm({
     }
   }, [selectedProduct, watchedVariantId, setValue]);
 
-  // Sync if user navigates with new query params
   useEffect(() => {
     if (initialProductId) {
       const targetProd = products.find((p) => p.id === initialProductId);
@@ -135,36 +133,36 @@ export function BookingForm({
   if (submission) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-3xl border border-[#DED8CC] bg-[#EFEAE1]/55 p-8 sm:p-12"
+        transition={{ duration: 0.35 }}
+        className="mx-auto max-w-3xl border border-[#E0E0E0] bg-[#F4F4F4] p-6 sm:p-10"
       >
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-14 w-14 items-center justify-center bg-[#405343] text-[#F8F6F1]">
-            <CheckCircle2 className="h-7 w-7" strokeWidth={1.5} />
+          <div className="flex h-12 w-12 items-center justify-center bg-black text-white">
+            <CheckCircle2 className="h-6 w-6" strokeWidth={1.75} />
           </div>
-          <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.22em] text-[#405343]">
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#666666]">
             Yêu cầu đã được ghi nhận
           </p>
-          <h2 className="mt-2 font-serif text-3xl text-[#292B26] sm:text-4xl">
+          <h2 className="mt-2 text-2xl font-bold text-black sm:text-3xl">
             Cảm ơn bạn, {submission.payload.customerName}
           </h2>
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#57564F]">
-            Đội ngũ nghệ nhân Mộc Hoa Atelier sẽ liên hệ lại qua số điện thoại{' '}
-            <strong className="font-medium text-[#292B26]">
+          <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-[#555555]">
+            Mộc Hoa Atelier sẽ liên hệ lại qua số{' '}
+            <strong className="font-semibold text-black">
               {submission.payload.phoneNumber}
             </strong>{' '}
             trong vòng 30 phút để xác nhận tình trạng hoa tươi và chi tiết giao nhận.
           </p>
-          <div className="mt-6 border border-[#DED8CC] bg-[#F8F6F1] px-5 py-2.5 text-xs tracking-[0.16em] text-[#292B26]">
-            MÃ YÊU CẦU: <strong className="font-semibold">{submission.bookingCode}</strong>
+          <div className="mt-5 border border-black bg-white px-5 py-2 text-xs font-medium tracking-[0.08em] text-black">
+            MÃ YÊU CẦU: <strong className="font-bold">{submission.bookingCode}</strong>
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 border-t border-[#DED8CC] pt-8 sm:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-6 border-t border-[#DCDCDC] pt-7 sm:grid-cols-12">
           <div className="sm:col-span-4">
-            <div className="aspect-[3/4] overflow-hidden bg-[#EFEAE1]">
+            <div className="aspect-[3/4] overflow-hidden bg-white">
               <img
                 src={selectedVariant.thumbnail}
                 alt={`${selectedProduct.name} — ${selectedVariant.name}`}
@@ -173,62 +171,58 @@ export function BookingForm({
             </div>
           </div>
           <div className="space-y-3 text-sm sm:col-span-8">
-            <p className="font-serif text-2xl text-[#292B26]">{selectedProduct.name}</p>
-            <div className="flex items-center gap-2 text-[#57564F]">
+            <p className="text-xl font-bold text-black">{selectedProduct.name}</p>
+            <div className="flex items-center gap-2 text-[#555555]">
               <span
-                className="h-2.5 w-2.5 rounded-full border border-[#292B26]/15"
+                className="h-3 w-3 border border-black/15"
                 style={{ backgroundColor: selectedVariant.color }}
               />
               <span>Phiên bản: {selectedVariant.name}</span>
             </div>
-            <div className="grid grid-cols-2 gap-3 border-y border-[#DED8CC] py-4 text-xs sm:text-sm">
+            <div className="grid grid-cols-2 gap-3 border-y border-[#DCDCDC] py-4 text-xs sm:text-sm">
               <div>
-                <p className="text-[#85847D]">Số lượng</p>
-                <p className="mt-0.5 font-medium text-[#292B26]">
+                <p className="text-[#666666]">Số lượng</p>
+                <p className="mt-0.5 font-semibold text-black">
                   {submission.payload.quantity} sản phẩm
                 </p>
               </div>
               <div>
-                <p className="text-[#85847D]">Ngày giao dự kiến</p>
-                <p className="mt-0.5 font-medium text-[#292B26]">
+                <p className="text-[#666666]">Ngày giao dự kiến</p>
+                <p className="mt-0.5 font-semibold text-black">
                   {formatDateVi(submission.payload.deliveryDate)}
                 </p>
               </div>
               <div className="col-span-2">
-                <p className="text-[#85847D]">Địa chỉ giao hoa</p>
-                <p className="mt-0.5 font-medium text-[#292B26]">
+                <p className="text-[#666666]">Địa chỉ giao hoa</p>
+                <p className="mt-0.5 font-semibold text-black">
                   {submission.payload.deliveryAddress}
                 </p>
               </div>
               {submission.payload.notes && (
                 <div className="col-span-2">
-                  <p className="text-[#85847D]">Ghi chú thêm</p>
-                  <p className="mt-0.5 text-[#57564F]">{submission.payload.notes}</p>
+                  <p className="text-[#666666]">Ghi chú thêm</p>
+                  <p className="mt-0.5 text-[#444444]">{submission.payload.notes}</p>
                 </div>
               )}
             </div>
             <div className="flex items-baseline justify-between pt-1">
-              <span className="text-xs uppercase tracking-[0.16em] text-[#85847D]">
+              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#666666]">
                 Ước tính tham khảo
               </span>
-              <span className="font-serif text-2xl text-[#405343]">
+              <span className="tabular-price text-2xl font-bold text-black">
                 {formatPrice(estimatedTotal)}
               </span>
             </div>
-            <p className="text-[11px] text-[#85847D]">
-              * Đây là yêu cầu đặt hoa chưa bao gồm thanh toán. Chi phí cuối cùng và phí giao
-              hàng sẽ được tiệm xác nhận khi liên hệ.
-            </p>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button
             type="button"
             onClick={() => {
               setSubmission(null);
               reset({
-                ...defaultProduct && { productId: selectedProduct.id },
+                productId: selectedProduct.id,
                 variantId: selectedVariant.id,
                 quantity: 1,
                 deliveryDate: getTodayInputValue(),
@@ -239,15 +233,15 @@ export function BookingForm({
                 notes: '',
               });
             }}
-            className="h-12 border border-[#405343] px-7 text-xs font-medium uppercase tracking-[0.14em] text-[#405343] transition-colors hover:bg-[#405343] hover:text-[#F8F6F1]"
+            className="h-11 border border-black bg-white px-7 text-xs font-semibold uppercase tracking-[0.1em] text-black hover:bg-[#EAEAEA]"
           >
             Gửi yêu cầu mới
           </button>
           <Link
             to="/collections"
-            className="flex h-12 items-center justify-center bg-[#405343] px-7 text-xs font-medium uppercase tracking-[0.14em] text-[#F8F6F1] transition-colors hover:bg-[#314033]"
+            className="flex h-11 items-center justify-center bg-black px-7 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#333333]"
           >
-            Khám phá thêm bộ sưu tập
+            Tiếp tục xem bộ sưu tập
           </Link>
         </div>
       </motion.div>
@@ -258,48 +252,45 @@ export function BookingForm({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14"
+      className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12"
     >
       {/* Left: Form Inputs */}
-      <div className="space-y-10 lg:col-span-7">
-        {/* Section 1: Flower Selection */}
+      <div className="space-y-9 lg:col-span-7">
+        {/* Section 1 */}
         <section className="space-y-5">
-          <div className="border-b border-[#DED8CC] pb-3">
-            <h2 className="font-serif text-2xl text-[#292B26]">01. Lựa chọn mẫu hoa</h2>
-          </div>
+          <h2 className="border-b border-black pb-2.5 text-[14px] font-bold uppercase tracking-[0.08em] text-black">
+            1. Lựa chọn mẫu hoa
+          </h2>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="booking-product"
-                className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
               >
                 Mẫu hoa *
               </label>
               <select
                 id="booking-product"
                 {...register('productId')}
-                className="h-12 w-full border border-[#D4CEC2] bg-transparent px-3.5 text-sm text-[#292B26] transition-colors focus:border-[#405343] focus:outline-none"
+                className="h-11 w-full border border-[#C4C4C4] bg-white px-3 text-sm text-black focus:border-black focus:outline-none"
               >
                 {products.map((product) => (
-                  <option key={product.id} value={product.id} className="bg-[#F8F6F1]">
+                  <option key={product.id} value={product.id}>
                     {product.name}
                   </option>
                 ))}
               </select>
-              {errors.productId && (
-                <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.productId.message}</p>
-              )}
             </div>
 
             <div>
               <label
                 htmlFor="booking-quantity"
-                className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
               >
                 Số lượng *
               </label>
-              <div className="flex h-12 items-center border border-[#D4CEC2]">
+              <div className="flex h-11 items-center border border-[#C4C4C4] bg-white">
                 <button
                   type="button"
                   aria-label="Giảm số lượng"
@@ -308,9 +299,9 @@ export function BookingForm({
                       shouldValidate: true,
                     })
                   }
-                  className="flex h-full w-12 items-center justify-center text-[#292B26] transition-colors hover:bg-[#EFEAE1]"
+                  className="flex h-full w-11 items-center justify-center text-black hover:bg-[#F4F4F4]"
                 >
-                  <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </button>
                 <input
                   id="booking-quantity"
@@ -318,7 +309,7 @@ export function BookingForm({
                   min={1}
                   max={50}
                   {...register('quantity', { valueAsNumber: true })}
-                  className="h-full w-full bg-transparent text-center text-sm text-[#292B26] focus:outline-none"
+                  className="tabular-price h-full w-full bg-transparent text-center text-sm font-medium text-black focus:outline-none"
                 />
                 <button
                   type="button"
@@ -328,23 +319,22 @@ export function BookingForm({
                       shouldValidate: true,
                     })
                   }
-                  className="flex h-full w-12 items-center justify-center text-[#292B26] transition-colors hover:bg-[#EFEAE1]"
+                  className="flex h-full w-11 items-center justify-center text-black hover:bg-[#F4F4F4]"
                 >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </button>
               </div>
               {errors.quantity && (
-                <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.quantity.message}</p>
+                <p className="mt-1 text-xs text-[#B3261E]">{errors.quantity.message}</p>
               )}
             </div>
           </div>
 
-          {/* Interactive variant switcher inside booking form */}
           <div>
-            <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]">
               Phiên bản màu sắc *
             </p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {selectedProduct.variants.map((variant) => {
                 const active = variant.id === selectedVariant.id;
                 return (
@@ -355,25 +345,25 @@ export function BookingForm({
                       setValue('variantId', variant.id, { shouldValidate: true })
                     }
                     className={cn(
-                      'flex flex-col overflow-hidden border text-left transition-all',
+                      'flex flex-col overflow-hidden border text-left transition-colors',
                       active
-                        ? 'border-[#405343] bg-[#EFEAE1]/75'
-                        : 'border-[#DED8CC] hover:border-[#85847D]'
+                        ? 'border-black bg-[#F4F4F4]'
+                        : 'border-[#E0E0E0] bg-white hover:border-[#8C8C8C]'
                     )}
                   >
-                    <div className="aspect-[4/5] w-full overflow-hidden bg-[#EFEAE1]">
+                    <div className="aspect-[3/4] w-full overflow-hidden bg-[#F4F4F4]">
                       <img
                         src={variant.thumbnail}
                         alt={variant.name}
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-2">
+                    <div className="flex items-center gap-1.5 px-2 py-2">
                       <span
-                        className="h-2 w-2 shrink-0 rounded-full border border-[#292B26]/15"
+                        className="h-2.5 w-2.5 shrink-0 border border-black/15"
                         style={{ backgroundColor: variant.color }}
                       />
-                      <span className="truncate text-[11px] font-medium text-[#292B26]">
+                      <span className="truncate text-[11px] font-medium text-black">
                         {variant.name}
                       </span>
                     </div>
@@ -381,23 +371,20 @@ export function BookingForm({
                 );
               })}
             </div>
-            {errors.variantId && (
-              <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.variantId.message}</p>
-            )}
           </div>
         </section>
 
-        {/* Section 2: Customer Information */}
-        <section className="space-y-5">
-          <div className="border-b border-[#DED8CC] pb-3">
-            <h2 className="font-serif text-2xl text-[#292B26]">02. Thông tin người đặt</h2>
-          </div>
+        {/* Section 2 */}
+        <section className="space-y-4">
+          <h2 className="border-b border-black pb-2.5 text-[14px] font-bold uppercase tracking-[0.08em] text-black">
+            2. Thông tin người đặt
+          </h2>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="booking-name"
-                className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
               >
                 Họ và tên *
               </label>
@@ -407,19 +394,19 @@ export function BookingForm({
                 placeholder="Nguyễn Minh Anh"
                 {...register('customerName')}
                 className={cn(
-                  'h-12 w-full border bg-transparent px-3.5 text-sm text-[#292B26] placeholder:text-[#B8B5AD] focus:border-[#405343] focus:outline-none',
-                  errors.customerName ? 'border-[#9C3B3B]' : 'border-[#D4CEC2]'
+                  'h-11 w-full border bg-white px-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none',
+                  errors.customerName ? 'border-[#B3261E]' : 'border-[#C4C4C4]'
                 )}
               />
               {errors.customerName && (
-                <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.customerName.message}</p>
+                <p className="mt-1 text-xs text-[#B3261E]">{errors.customerName.message}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="booking-phone"
-                className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
               >
                 Số điện thoại *
               </label>
@@ -429,12 +416,12 @@ export function BookingForm({
                 placeholder="0908 612 489"
                 {...register('phoneNumber')}
                 className={cn(
-                  'h-12 w-full border bg-transparent px-3.5 text-sm text-[#292B26] placeholder:text-[#B8B5AD] focus:border-[#405343] focus:outline-none',
-                  errors.phoneNumber ? 'border-[#9C3B3B]' : 'border-[#D4CEC2]'
+                  'h-11 w-full border bg-white px-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none',
+                  errors.phoneNumber ? 'border-[#B3261E]' : 'border-[#C4C4C4]'
                 )}
               />
               {errors.phoneNumber && (
-                <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.phoneNumber.message}</p>
+                <p className="mt-1 text-xs text-[#B3261E]">{errors.phoneNumber.message}</p>
               )}
             </div>
           </div>
@@ -442,7 +429,7 @@ export function BookingForm({
           <div>
             <label
               htmlFor="booking-email"
-              className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
             >
               Email (không bắt buộc)
             </label>
@@ -452,50 +439,48 @@ export function BookingForm({
               placeholder="minhanh@example.com"
               {...register('email')}
               className={cn(
-                'h-12 w-full border bg-transparent px-3.5 text-sm text-[#292B26] placeholder:text-[#B8B5AD] focus:border-[#405343] focus:outline-none',
-                errors.email ? 'border-[#9C3B3B]' : 'border-[#D4CEC2]'
+                'h-11 w-full border bg-white px-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none',
+                errors.email ? 'border-[#B3261E]' : 'border-[#C4C4C4]'
               )}
             />
             {errors.email && (
-              <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-[#B3261E]">{errors.email.message}</p>
             )}
           </div>
         </section>
 
-        {/* Section 3: Delivery Details */}
-        <section className="space-y-5">
-          <div className="border-b border-[#DED8CC] pb-3">
-            <h2 className="font-serif text-2xl text-[#292B26]">03. Giao hoa & lời nhắn</h2>
-          </div>
+        {/* Section 3 */}
+        <section className="space-y-4">
+          <h2 className="border-b border-black pb-2.5 text-[14px] font-bold uppercase tracking-[0.08em] text-black">
+            3. Giao hoa & lời nhắn
+          </h2>
 
           <div>
             <label
               htmlFor="booking-date"
-              className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
             >
               Ngày giao hoa mong muốn *
             </label>
-            <div className="relative">
-              <input
-                id="booking-date"
-                type="date"
-                min={getTodayInputValue()}
-                {...register('deliveryDate')}
-                className={cn(
-                  'h-12 w-full border bg-transparent px-3.5 text-sm text-[#292B26] focus:border-[#405343] focus:outline-none',
-                  errors.deliveryDate ? 'border-[#9C3B3B]' : 'border-[#D4CEC2]'
-                )}
-              />
-            </div>
+            <input
+              id="booking-date"
+              type="date"
+              min={getTodayInputValue()}
+              {...register('deliveryDate')}
+              className={cn(
+                'h-11 w-full border bg-white px-3 text-sm text-black focus:border-black focus:outline-none',
+                errors.deliveryDate ? 'border-[#B3261E]' : 'border-[#C4C4C4]'
+              )}
+            />
             {errors.deliveryDate && (
-              <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.deliveryDate.message}</p>
+              <p className="mt-1 text-xs text-[#B3261E]">{errors.deliveryDate.message}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="booking-address"
-              className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
             >
               Địa chỉ giao hoa *
             </label>
@@ -505,31 +490,31 @@ export function BookingForm({
               placeholder="Số nhà, tên đường, phường, quận/huyện..."
               {...register('deliveryAddress')}
               className={cn(
-                'h-12 w-full border bg-transparent px-3.5 text-sm text-[#292B26] placeholder:text-[#B8B5AD] focus:border-[#405343] focus:outline-none',
-                errors.deliveryAddress ? 'border-[#9C3B3B]' : 'border-[#D4CEC2]'
+                'h-11 w-full border bg-white px-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none',
+                errors.deliveryAddress ? 'border-[#B3261E]' : 'border-[#C4C4C4]'
               )}
             />
             {errors.deliveryAddress && (
-              <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.deliveryAddress.message}</p>
+              <p className="mt-1 text-xs text-[#B3261E]">{errors.deliveryAddress.message}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="booking-notes"
-              className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-[#85847D]"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
             >
-              Ghi chú / nội dung thiệp chúc mừng
+              Ghi chú / nội dung thiệp
             </label>
             <textarea
               id="booking-notes"
               rows={4}
-              placeholder="Khung giờ giao mong muốn, lời chúc viết trên thiệp, hoặc yêu cầu phối thêm loại hoa riêng..."
+              placeholder="Khung giờ giao mong muốn, lời chúc viết trên thiệp, hoặc yêu cầu phối thêm..."
               {...register('notes')}
-              className="w-full resize-none border border-[#D4CEC2] bg-transparent p-3.5 text-sm text-[#292B26] placeholder:text-[#B8B5AD] focus:border-[#405343] focus:outline-none"
+              className="w-full resize-none border border-[#C4C4C4] bg-white p-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none"
             />
             {errors.notes && (
-              <p className="mt-1.5 text-xs text-[#9C3B3B]">{errors.notes.message}</p>
+              <p className="mt-1 text-xs text-[#B3261E]">{errors.notes.message}</p>
             )}
           </div>
         </section>
@@ -538,7 +523,7 @@ export function BookingForm({
           id="booking-submit-btn"
           type="submit"
           disabled={isSubmitting}
-          className="flex h-14 w-full items-center justify-center gap-2.5 bg-[#405343] text-xs font-medium uppercase tracking-[0.18em] text-[#F8F6F1] transition-colors duration-300 hover:bg-[#314033] disabled:opacity-65"
+          className="flex h-12 w-full items-center justify-center gap-2 bg-black text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#333333] disabled:opacity-60"
         >
           {isSubmitting ? (
             <>
@@ -550,75 +535,74 @@ export function BookingForm({
           )}
         </button>
 
-        <p className="text-center text-xs leading-relaxed text-[#85847D]">
-          Không yêu cầu thanh toán trực tuyến. Tiệm sẽ gọi xác nhận mẫu hoa và lịch giao hàng
-          trước khi thực hiện.
+        <p className="text-center text-xs text-[#666666]">
+          Không yêu cầu thanh toán trực tuyến. Tiệm sẽ gọi xác nhận trước khi thực hiện.
         </p>
       </div>
 
-      {/* Right: Sticky Summary Card */}
+      {/* Right: Sticky Flat Summary */}
       <aside className="lg:col-span-5">
-        <div className="sticky top-28 bg-[#EFEAE1]/75 p-6 sm:p-8">
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#85847D]">
-            Mẫu hoa đang chọn
+        <div className="sticky top-20 border border-[#E0E0E0] bg-[#F4F4F4] p-5 sm:p-7">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#666666]">
+            Tóm tắt yêu cầu
           </p>
 
-          <div className="mt-5 aspect-[3/4] w-full overflow-hidden bg-[#EFEAE1]">
-            <motion.img
-              key={selectedVariant.thumbnail}
-              src={selectedVariant.thumbnail}
-              alt={`${selectedProduct.name} — ${selectedVariant.name}`}
-              initial={{ opacity: 0.65, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.35 }}
-              className="h-full w-full object-cover"
-            />
-          </div>
-
-          <div className="mt-6 space-y-3">
-            <h3 className="font-serif text-2xl text-[#292B26]">{selectedProduct.name}</h3>
-            <div className="flex items-center gap-2 text-sm text-[#57564F]">
-              <span
-                className="h-2.5 w-2.5 rounded-full border border-[#292B26]/15"
-                style={{ backgroundColor: selectedVariant.color }}
+          <div className="mt-4 flex gap-4 border-b border-[#DCDCDC] pb-5">
+            <div className="aspect-[3/4] w-24 shrink-0 overflow-hidden bg-white sm:w-28">
+              <img
+                src={selectedVariant.thumbnail}
+                alt={`${selectedProduct.name} — ${selectedVariant.name}`}
+                className="h-full w-full object-cover"
               />
-              <span>{selectedVariant.name}</span>
-              <span className="text-[#B8B5AD]">·</span>
-              <span>{formatPrice(selectedVariant.price)}</span>
             </div>
-            <p className="text-[13px] leading-relaxed text-[#85847D]">
-              {selectedVariant.description}
-            </p>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <h3 className="text-[15px] font-bold leading-snug text-black">
+                {selectedProduct.name}
+              </h3>
+              <div className="flex items-center gap-1.5 text-xs text-[#555555]">
+                <span
+                  className="h-2.5 w-2.5 border border-black/15"
+                  style={{ backgroundColor: selectedVariant.color }}
+                />
+                <span>{selectedVariant.name}</span>
+              </div>
+              <p className="tabular-price pt-1 text-sm font-semibold text-black">
+                {formatPrice(selectedVariant.price)}
+              </p>
+              <p className="line-clamp-2 text-[12px] leading-relaxed text-[#666666]">
+                {selectedVariant.description}
+              </p>
+            </div>
           </div>
 
-          <div className="mt-6 space-y-2.5 border-y border-[#DED8CC] py-4 text-[13px]">
-            <div className="flex items-center justify-between text-[#57564F]">
+          <div className="space-y-2.5 border-b border-[#DCDCDC] py-4 text-[13px]">
+            <div className="flex items-center justify-between text-[#555555]">
               <span>Số lượng</span>
-              <span className="font-medium text-[#292B26]">{watchedQuantity}</span>
+              <span className="font-semibold text-black">{watchedQuantity}</span>
             </div>
-            <div className="flex items-center justify-between text-[#57564F]">
-              <span className="flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-[#405343]" strokeWidth={1.5} />
-                Thời gian chuẩn bị
+            <div className="flex items-start justify-between gap-4 text-[#555555]">
+              <span className="flex shrink-0 items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-black" strokeWidth={1.6} />
+                Chuẩn bị
               </span>
-              <span className="text-right text-xs text-[#292B26]">
+              <span className="text-right text-xs text-black">
                 {selectedProduct.details.leadTime}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[#57564F]">
+            <div className="flex items-center justify-between text-[#555555]">
               <span className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-[#405343]" strokeWidth={1.5} />
+                <MapPin className="h-3.5 w-3.5 text-black" strokeWidth={1.6} />
                 Khu vực giao
               </span>
-              <span className="text-xs text-[#292B26]">TP. Hồ Chí Minh</span>
+              <span className="text-xs text-black">TP. Hồ Chí Minh</span>
             </div>
           </div>
 
-          <div className="mt-5 flex items-baseline justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#85847D]">
-              Tạm tính tham khảo
+          <div className="mt-4 flex items-baseline justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#666666]">
+              Tạm tính
             </span>
-            <span className="font-serif text-3xl text-[#405343]">
+            <span className="tabular-price text-2xl font-bold text-black">
               {formatPrice(estimatedTotal)}
             </span>
           </div>

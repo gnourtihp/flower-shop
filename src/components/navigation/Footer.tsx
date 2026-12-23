@@ -1,5 +1,8 @@
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { ChevronDown, Mail, MapPin, Phone } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { categories } from '../../data/categories';
+import { cn } from '../../utils/format';
 
 function InstagramGlyph() {
   return (
@@ -8,7 +11,7 @@ function InstagramGlyph() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -22,150 +25,180 @@ function InstagramGlyph() {
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+interface FooterSection {
+  id: string;
+  title: string;
+  content: React.ReactNode;
+}
+
 export function Footer() {
-  const currentYear = CURRENT_YEAR;
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const sections: FooterSection[] = [
+    {
+      id: 'explore',
+      title: 'Khám phá',
+      content: (
+        <ul className="space-y-2.5 text-[13px] text-[#444444]">
+          <li>
+            <Link to="/" className="hover:text-black hover:underline">
+              Trang chủ
+            </Link>
+          </li>
+          <li>
+            <Link to="/collections" className="hover:text-black hover:underline">
+              Tất cả bộ sưu tập
+            </Link>
+          </li>
+          <li>
+            <Link to="/about" className="hover:text-black hover:underline">
+              Về chúng tôi
+            </Link>
+          </li>
+          <li>
+            <Link to="/contact" className="hover:text-black hover:underline">
+              Liên hệ & Showroom
+            </Link>
+          </li>
+          <li>
+            <Link to="/booking" className="hover:text-black hover:underline">
+              Yêu cầu đặt hoa
+            </Link>
+          </li>
+        </ul>
+      ),
+    },
+    {
+      id: 'collections',
+      title: 'Bộ sưu tập',
+      content: (
+        <ul className="space-y-2.5 text-[13px] text-[#444444]">
+          {categories.map((cat) => (
+            <li key={cat.id}>
+              <Link
+                to={`/collections?category=${cat.id}`}
+                className="hover:text-black hover:underline"
+              >
+                {cat.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: 'contact',
+      title: 'Showroom & Liên hệ',
+      content: (
+        <ul className="space-y-2.5 text-[13px] text-[#444444]">
+          <li className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1B1B1B]" strokeWidth={1.6} />
+            <span>42 Nguyễn Du, P. Bến Nghé, Quận 1, TP. HCM</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <Phone className="h-3.5 w-3.5 shrink-0 text-[#1B1B1B]" strokeWidth={1.6} />
+            <span>0908 612 489</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-[#1B1B1B]" strokeWidth={1.6} />
+            <span>hello@mochoaatelier.vn</span>
+          </li>
+          <li className="pt-1 text-xs text-[#666666]">
+            08:00 – 20:00 (Thứ Hai – Chủ Nhật)
+          </li>
+        </ul>
+      ),
+    },
+  ];
 
   return (
-    <footer className="border-t border-[#DED8CC] bg-[#EFEAE1] text-[#292B26]">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
-          {/* Brand Column */}
-          <div className="lg:col-span-4">
-            <Link to="/" className="inline-flex flex-col leading-none">
-              <span className="font-serif text-3xl font-medium tracking-[0.14em] text-[#292B26]">
-                MỘC HOA
+    <footer className="border-t border-[#E0E0E0] bg-[#F4F4F4] text-[#1B1B1B]">
+      <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
+          {/* Brand block */}
+          <div className="md:col-span-4">
+            <Link to="/" className="inline-flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center bg-black text-[11px] font-bold tracking-tight text-white">
+                MH
               </span>
-              <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.34em] text-[#85847D]">
-                Atelier
+              <span className="text-[14px] font-bold uppercase tracking-[0.14em] text-black">
+                Mộc Hoa Atelier
               </span>
             </Link>
-            <p className="mt-6 max-w-xs text-sm leading-relaxed text-[#57564F]">
-              Không gian thiết kế hoa nghệ thuật mang tinh thần tĩnh tại và tự nhiên. Mỗi bó hoa là
-              một lời nhắn được kết từ sự nâng niu dành riêng cho khoảnh khắc của bạn.
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[#666666]">
+              Không gian thiết kế hoa nghệ thuật tối giản. Tuyển chọn theo mùa và kết thủ công
+              theo từng yêu cầu riêng.
             </p>
-            <div className="mt-6 flex items-center gap-4">
+            <div className="mt-5 flex items-center gap-2.5">
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="flex h-9 w-9 items-center justify-center border border-[#D4CEC2] text-[#292B26] transition-colors hover:border-[#405343] hover:bg-[#405343] hover:text-[#F8F6F1]"
+                className="flex h-9 w-9 items-center justify-center border border-[#D4D4D4] bg-white text-black transition-colors hover:border-black hover:bg-black hover:text-white"
               >
                 <InstagramGlyph />
               </a>
               <a
                 href="mailto:hello@mochoaatelier.vn"
                 aria-label="Email"
-                className="flex h-9 w-9 items-center justify-center border border-[#D4CEC2] text-[#292B26] transition-colors hover:border-[#405343] hover:bg-[#405343] hover:text-[#F8F6F1]"
+                className="flex h-9 w-9 items-center justify-center border border-[#D4D4D4] bg-white text-black transition-colors hover:border-black hover:bg-black hover:text-white"
               >
-                <Mail className="h-4 w-4" strokeWidth={1.5} />
+                <Mail className="h-4 w-4" strokeWidth={1.6} />
               </a>
               <a
                 href="tel:0908612489"
                 aria-label="Điện thoại"
-                className="flex h-9 w-9 items-center justify-center border border-[#D4CEC2] text-[#292B26] transition-colors hover:border-[#405343] hover:bg-[#405343] hover:text-[#F8F6F1]"
+                className="flex h-9 w-9 items-center justify-center border border-[#D4D4D4] bg-white text-black transition-colors hover:border-black hover:bg-black hover:text-white"
               >
-                <Phone className="h-4 w-4" strokeWidth={1.5} />
+                <Phone className="h-4 w-4" strokeWidth={1.6} />
               </a>
             </div>
           </div>
 
-          {/* Navigation */}
-          <div className="lg:col-span-2 lg:col-start-6">
-            <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#85847D]">
-              Khám phá
-            </h3>
-            <ul className="mt-5 space-y-3 text-sm text-[#292B26]/85">
-              <li>
-                <Link to="/" className="transition-colors hover:text-[#405343]">
-                  Trang chủ
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections" className="transition-colors hover:text-[#405343]">
-                  Tất cả bộ sưu tập
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="transition-colors hover:text-[#405343]">
-                  Câu chuyện thương hiệu
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="transition-colors hover:text-[#405343]">
-                  Liên hệ & Showroom
-                </Link>
-              </li>
-              <li>
-                <Link to="/booking" className="transition-colors hover:text-[#405343]">
-                  Yêu cầu đặt hoa
-                </Link>
-              </li>
-            </ul>
+          {/* Desktop columns */}
+          <div className="hidden md:col-span-8 md:grid md:grid-cols-3 md:gap-8">
+            {sections.map((sec) => (
+              <div key={sec.id}>
+                <h3 className="mb-4 text-[12px] font-bold uppercase tracking-[0.08em] text-black">
+                  {sec.title}
+                </h3>
+                {sec.content}
+              </div>
+            ))}
           </div>
 
-          {/* Collections */}
-          <div className="lg:col-span-2">
-            <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#85847D]">
-              Bộ sưu tập
-            </h3>
-            <ul className="mt-5 space-y-3 text-sm text-[#292B26]/85">
-              <li>
-                <Link to="/collections?category=birthday" className="transition-colors hover:text-[#405343]">
-                  Hoa Sinh Nhật
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections?category=romantic" className="transition-colors hover:text-[#405343]">
-                  Hoa Tình Yêu
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections?category=wedding" className="transition-colors hover:text-[#405343]">
-                  Hoa Cưới
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections?category=opening" className="transition-colors hover:text-[#405343]">
-                  Hoa Khai Trương
-                </Link>
-              </li>
-              <li>
-                <Link to="/collections?category=seasonal" className="transition-colors hover:text-[#405343]">
-                  Hoa Theo Mùa
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div className="lg:col-span-3">
-            <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#85847D]">
-              Thông tin tiệm hoa
-            </h3>
-            <ul className="mt-5 space-y-3.5 text-sm text-[#57564F]">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#405343]" strokeWidth={1.5} />
-                <span>42 Nguyễn Du, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-[#405343]" strokeWidth={1.5} />
-                <span>0908 612 489 (Zalo / Hotline)</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-[#405343]" strokeWidth={1.5} />
-                <span>hello@mochoaatelier.vn</span>
-              </li>
-              <li className="pt-1 text-xs text-[#85847D]">
-                Mở cửa: 08:00 – 20:00 (Thứ Hai – Chủ Nhật)
-              </li>
-            </ul>
+          {/* Mobile collapsible accordions (Uniqlo mobile signature) */}
+          <div className="divide-y divide-[#DCDCDC] border-y border-[#DCDCDC] md:hidden">
+            {sections.map((sec) => {
+              const isOpen = openId === sec.id;
+              return (
+                <div key={sec.id}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenId(isOpen ? null : sec.id)}
+                    className="flex w-full items-center justify-between py-4 text-left text-[13px] font-semibold uppercase tracking-[0.06em] text-black"
+                  >
+                    <span>{sec.title}</span>
+                    <ChevronDown
+                      className={cn(
+                        'h-4 w-4 transition-transform duration-200',
+                        isOpen && 'rotate-180'
+                      )}
+                      strokeWidth={1.6}
+                    />
+                  </button>
+                  {isOpen && <div className="pb-5">{sec.content}</div>}
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#DED8CC] pt-7 text-xs text-[#85847D] sm:flex-row sm:items-center">
-          <p>© {currentYear} Mộc Hoa Atelier. Bảo lưu mọi quyền.</p>
-          <p>Thiết kế hoa nghệ thuật thủ công · Giao hoa tận nơi tại TP. Hồ Chí Minh</p>
+        <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[#E0E0E0] pt-6 text-[11px] text-[#666666] sm:flex-row sm:items-center">
+          <p>© {CURRENT_YEAR} Mộc Hoa Atelier. Bảo lưu mọi quyền.</p>
+          <p>Giao hoa thủ công tận nơi tại TP. Hồ Chí Minh</p>
         </div>
       </div>
     </footer>

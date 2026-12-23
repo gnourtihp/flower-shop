@@ -1,5 +1,4 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCategoryById } from '../../data/categories';
@@ -27,15 +26,12 @@ export function ProductCard({ product, aspectClass = 'aspect-[3/4]' }: ProductCa
 
   return (
     <article className="group flex flex-col">
-      {/* Image Frame */}
+      {/* Flat Sharp Image Frame */}
       <Link
         to={detailUrl}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={cn(
-          'relative block overflow-hidden bg-[#EFEAE1]',
-          aspectClass
-        )}
+        className={cn('relative block overflow-hidden bg-[#F4F4F4]', aspectClass)}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.img
@@ -43,29 +39,21 @@ export function ProductCard({ product, aspectClass = 'aspect-[3/4]' }: ProductCa
             src={displayImage}
             alt={`${product.name} — ${selectedVariant.name}`}
             loading="lazy"
-            initial={{ opacity: 0.72, scale: 1.02 }}
-            animate={{ opacity: 1, scale: isHovered ? 1.04 : 1 }}
-            exit={{ opacity: 0.72 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="h-full w-full object-cover object-center"
+            initial={{ opacity: 0.78 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0.78 }}
+            transition={{ duration: 0.25 }}
+            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         </AnimatePresence>
-
-        {/* Subtle Editorial Hover Action */}
-        <span
-          className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between bg-[#F8F6F1]/92 px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#292B26] opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100"
-        >
-          Xem chi tiết
-          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-        </span>
       </Link>
 
-      {/* Variant Thumbnails Row */}
-      <div className="mt-4 flex items-center justify-between gap-3">
+      {/* Uniqlo-style Compact Swatch Row */}
+      <div className="mt-2.5 flex items-center justify-between gap-2">
         <div
           role="group"
-          aria-label={`Chọn phiên bản cho ${product.name}`}
-          className="flex flex-wrap items-center gap-2"
+          aria-label={`Chọn phiên bản màu cho ${product.name}`}
+          className="flex flex-wrap items-center gap-1.5"
         >
           {product.variants.map((variant) => {
             const isActive = variant.id === selectedVariant.id;
@@ -73,7 +61,7 @@ export function ProductCard({ product, aspectClass = 'aspect-[3/4]' }: ProductCa
               <button
                 key={variant.id}
                 type="button"
-                title={`${variant.name} (${formatPrice(variant.price)})`}
+                title={`${variant.name} — ${formatPrice(variant.price)}`}
                 aria-label={`Chọn phiên bản ${variant.name}`}
                 aria-pressed={isActive}
                 onClick={(e) => {
@@ -82,48 +70,43 @@ export function ProductCard({ product, aspectClass = 'aspect-[3/4]' }: ProductCa
                   setSelectedVariantId(variant.id);
                 }}
                 className={cn(
-                  'relative h-9 w-7 overflow-hidden bg-[#EFEAE1] transition-all duration-200',
-                  isActive
-                    ? 'ring-1 ring-[#405343] ring-offset-2 ring-offset-[#F8F6F1]'
-                    : 'opacity-70 hover:opacity-100'
+                  'h-4 w-4 p-[1.5px] transition-all',
+                  isActive ? 'border border-black' : 'border border-transparent hover:border-[#999999]'
                 )}
               >
-                <img
-                  src={variant.thumbnail}
-                  alt={variant.name}
-                  className="h-full w-full object-cover"
+                <span
+                  className="block h-full w-full border border-black/15"
+                  style={{ backgroundColor: variant.color }}
                 />
               </button>
             );
           })}
         </div>
 
-        <span className="shrink-0 text-[11px] text-[#85847D]">
+        <span className="shrink-0 truncate text-[11px] text-[#666666]">
           {selectedVariant.name}
         </span>
       </div>
 
-      {/* Product Meta */}
-      <div className="mt-3 flex flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <Link
-            to={detailUrl}
-            className="font-serif text-[21px] leading-snug text-[#292B26] transition-colors hover:text-[#405343]"
-          >
-            {product.name}
-          </Link>
-        </div>
+      {/* Concise Scannable Metadata */}
+      <div className="mt-2 flex flex-col gap-0.5">
+        <span className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#757575]">
+          {category?.name}
+        </span>
 
-        <p className="line-clamp-2 text-[13px] leading-relaxed text-[#85847D]">
-          {product.shortDescription}
-        </p>
+        <Link
+          to={detailUrl}
+          className="line-clamp-1 text-[13px] font-medium leading-snug text-[#1B1B1B] transition-colors hover:underline sm:text-[14px]"
+        >
+          {product.name}
+        </Link>
 
-        <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#DED8CC]/70 pt-2.5 text-[13px]">
-          <span className="font-normal text-[#292B26]">
+        <div className="mt-1 flex items-baseline justify-between gap-2">
+          <span className="tabular-price text-[14px] font-bold text-black sm:text-[15px]">
             {showExactPrice ? formatPrice(selectedVariant.price) : getPriceRange(product)}
           </span>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[#85847D]">
-            {category?.name}
+          <span className="hidden text-[11px] text-[#8C8C8C] sm:inline">
+            {product.variants.length} màu
           </span>
         </div>
       </div>

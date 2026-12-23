@@ -18,26 +18,47 @@ export function VariantSelector({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#85847D]">
-          Phiên bản màu sắc
+      {/* Header label showing active color */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] font-bold uppercase tracking-[0.06em] text-black">
+          Màu sắc:{' '}
+          <span className="font-normal normal-case tracking-normal text-[#444444]">
+            {activeVariant.name}
+          </span>
         </span>
-        <span className="flex items-center gap-2 text-sm text-[#292B26]">
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-full border border-[#292B26]/15"
-            style={{ backgroundColor: activeVariant.color }}
-            aria-hidden="true"
-          />
-          <span className="font-medium">{activeVariant.name}</span>
-          <span className="text-xs text-[#85847D]">({variants.length} lựa chọn)</span>
-        </span>
+        <span className="text-[11px] text-[#666666]">{variants.length} phiên bản</span>
       </div>
 
-      {/* Image-based variant cards */}
+      {/* Crisp Color Swatch Row (quick touch selector) */}
+      <div className="flex flex-wrap items-center gap-2">
+        {variants.map((variant) => {
+          const isSelected = variant.id === activeVariant.id;
+          return (
+            <button
+              key={`swatch-${variant.id}`}
+              type="button"
+              aria-label={`Chọn màu ${variant.name}`}
+              aria-pressed={isSelected}
+              onClick={() => onSelect(variant)}
+              className={cn(
+                'h-8 w-8 p-[2px] transition-colors',
+                isSelected ? 'border-2 border-black' : 'border border-[#D4D4D4] hover:border-[#666666]'
+              )}
+            >
+              <span
+                className="block h-full w-full border border-black/10"
+                style={{ backgroundColor: variant.color }}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Image Thumbnail Variant Cards */}
       <div
         role="radiogroup"
         aria-label="Chọn phiên bản hoa"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-4 gap-2"
       >
         {variants.map((variant) => {
           const isSelected = variant.id === activeVariant.id;
@@ -50,45 +71,31 @@ export function VariantSelector({
               aria-checked={isSelected}
               onClick={() => onSelect(variant)}
               className={cn(
-                'group relative flex flex-col overflow-hidden text-left transition-all duration-300',
+                'group relative flex flex-col overflow-hidden text-left transition-colors',
                 isSelected
-                  ? 'border border-[#405343] bg-[#EFEAE1]/70'
-                  : 'border border-[#DED8CC] bg-transparent hover:border-[#85847D]'
+                  ? 'border border-black bg-[#F4F4F4]'
+                  : 'border border-[#E0E0E0] bg-white hover:border-[#8C8C8C]'
               )}
             >
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#EFEAE1]">
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4F4F4]">
                 <img
                   src={variant.thumbnail}
                   alt={variant.name}
-                  className={cn(
-                    'h-full w-full object-cover transition-transform duration-500',
-                    isSelected ? 'scale-[1.03]' : 'group-hover:scale-[1.04]'
-                  )}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 {isSelected && (
-                  <motion.span
-                    layoutId="variant-check-badge"
-                    transition={{ duration: 0.25 }}
-                    className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center bg-[#405343] text-[#F8F6F1]"
-                  >
-                    <Check className="h-3 w-3" strokeWidth={2.5} />
-                  </motion.span>
+                  <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center bg-black text-white">
+                    <Check className="h-2.5 w-2.5" strokeWidth={2.75} />
+                  </span>
                 )}
               </div>
-              <div className="flex flex-1 flex-col justify-between gap-1 px-2.5 py-2">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#292B26]/15"
-                    style={{ backgroundColor: variant.color }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate text-[12px] font-medium text-[#292B26]">
-                    {variant.name}
-                  </span>
-                </div>
-                <span className="text-[11px] text-[#85847D]">
+              <div className="px-1.5 py-1.5">
+                <p className="truncate text-[11px] font-medium text-[#1B1B1B]">
+                  {variant.name}
+                </p>
+                <p className="tabular-price truncate text-[10px] text-[#666666]">
                   {formatPrice(variant.price)}
-                </span>
+                </p>
               </div>
             </button>
           );
@@ -98,17 +105,15 @@ export function VariantSelector({
       {/* Selected variant description box */}
       <motion.div
         key={activeVariant.id}
-        initial={{ opacity: 0, y: 6 }}
+        initial={{ opacity: 0.4, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
-        className="border-l-2 border-[#405343] bg-[#EFEAE1]/60 px-4 py-3.5"
+        transition={{ duration: 0.2 }}
+        className="bg-[#F4F4F4] px-4 py-3 text-[13px] leading-relaxed text-[#444444]"
       >
-        <p className="text-[13px] leading-relaxed text-[#43443E]">
-          {activeVariant.description}
-        </p>
+        <p>{activeVariant.description}</p>
         {activeVariant.flowerComposition && (
-          <p className="mt-1.5 text-[12px] text-[#85847D]">
-            <span className="font-medium text-[#292B26]/80">Thành phần chính:</span>{' '}
+          <p className="mt-1.5 text-[12px] text-[#666666]">
+            <strong className="font-semibold text-[#1B1B1B]">Thành phần:</strong>{' '}
             {activeVariant.flowerComposition}
           </p>
         )}
