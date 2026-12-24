@@ -8,10 +8,19 @@ import { cn, formatPrice, getPriceRange } from '../../utils/format';
 interface ProductCardProps {
   product: FlowerProduct;
   aspectClass?: string;
+  initialVariantId?: string;
 }
 
-export function ProductCard({ product, aspectClass = 'aspect-[3/4]' }: ProductCardProps) {
-  const [selectedVariantId, setSelectedVariantId] = useState(product.variants[0].id);
+export function ProductCard({
+  product,
+  aspectClass = 'aspect-[3/4]',
+  initialVariantId,
+}: ProductCardProps) {
+  const defaultVariantId =
+    initialVariantId && product.variants.some((v) => v.id === initialVariantId)
+      ? initialVariantId
+      : product.variants[0].id;
+  const [selectedVariantId, setSelectedVariantId] = useState(defaultVariantId);
   const [isHovered, setIsHovered] = useState(false);
 
   const selectedVariant =
@@ -22,7 +31,7 @@ export function ProductCard({ product, aspectClass = 'aspect-[3/4]' }: ProductCa
   const hoverImage = selectedVariant.images[1];
   const displayImage = isHovered && hoverImage ? hoverImage : selectedVariant.thumbnail;
 
-  const showExactPrice = selectedVariantId !== product.variants[0].id;
+  const showExactPrice = Boolean(initialVariantId) || selectedVariantId !== product.variants[0].id;
 
   return (
     <article className="group flex flex-col">

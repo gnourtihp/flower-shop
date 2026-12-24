@@ -9,18 +9,23 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import type { FlowerCategoryId } from '../../types/flower';
 import { assetUrl, formatPrice } from '../../utils/format';
 
+interface ShowcaseCardRef {
+  productId: string;
+  variantId: string;
+}
+
 interface HeroShowcaseSection {
   id: string;
   categoryId: FlowerCategoryId;
   eyebrow: string;
   title: string;
   bannerDescription: string;
-  productNote: string;
   image: string;
   mobileObjectPosition: string;
   ctaLabel: string;
   secondaryLabel?: string;
   secondaryTo?: string;
+  cards: ShowcaseCardRef[];
 }
 
 const HOME_SHOWCASES: HeroShowcaseSection[] = [
@@ -31,13 +36,17 @@ const HOME_SHOWCASES: HeroShowcaseSection[] = [
     title: 'Hoa Tình Yêu',
     bannerDescription:
       'Hồng vườn cổ điển và mẫu đơn nhập khẩu. Sắc màu tinh giản, kết thủ công để lưu giữ trọn vẹn cảm xúc.',
-    productNote:
-      'Chọn ô màu bên dưới mỗi thiết kế để xem trước phiên bản trực tiếp ngay trên trang trước khi gửi yêu cầu đặt hoa.',
     image: assetUrl('/images/banner-romantic.jpg'),
     mobileObjectPosition: '70% center',
     ctaLabel: 'Xem bộ sưu tập',
     secondaryLabel: 'Đặt hoa ngay',
     secondaryTo: '/booking',
+    cards: [
+      { productId: 'prod-rose-classic', variantId: 'var-rose-red' },
+      { productId: 'prod-peony-royal', variantId: 'var-peony-coral' },
+      { productId: 'prod-rose-classic', variantId: 'var-rose-pink' },
+      { productId: 'prod-peony-royal', variantId: 'var-peony-white' },
+    ],
   },
   {
     id: 'showcase-seasonal',
@@ -46,11 +55,15 @@ const HOME_SHOWCASES: HeroShowcaseSection[] = [
     title: 'Hoa Theo Mùa',
     bannerDescription:
       'Tulip Hà Lan và bình hoa gốm wabi-sabi được tuyển chọn tươi mới mỗi sáng theo nhịp chuyển giao bốn mùa.',
-    productNote:
-      'Mỗi lô hoa được nhập mới trong ngày, ưu tiên đường nét tự nhiên và độ nở bền đẹp cho không gian sống.',
     image: assetUrl('/images/banner-seasonal.jpg'),
     mobileObjectPosition: '70% center',
     ctaLabel: 'Khám phá hoa theo mùa',
+    cards: [
+      { productId: 'prod-tulip-dutch', variantId: 'var-tulip-blush' },
+      { productId: 'prod-seasonal-vessel', variantId: 'var-seasonal-sandstone' },
+      { productId: 'prod-tulip-dutch', variantId: 'var-tulip-yellow' },
+      { productId: 'prod-seasonal-vessel', variantId: 'var-seasonal-forest' },
+    ],
   },
   {
     id: 'showcase-birthday',
@@ -59,11 +72,15 @@ const HOME_SHOWCASES: HeroShowcaseSection[] = [
     title: 'Hoa Sinh Nhật',
     bannerDescription:
       'Giỏ mây thảo nguyên và bình gốm cẩm tú cầu dịu dàng, gửi trao lời chúc tuổi mới trọn vẹn.',
-    productNote:
-      'Đi kèm thiệp viết tay và ảnh chụp thực tế gửi bạn duyệt trước khi giao tận nơi trong ngày.',
     image: assetUrl('/images/banner-birthday.jpg'),
     mobileObjectPosition: '68% center',
     ctaLabel: 'Khám phá hoa sinh nhật',
+    cards: [
+      { productId: 'prod-hydrangea-cloud', variantId: 'var-hydrangea-blue' },
+      { productId: 'prod-birthday-meadow', variantId: 'var-birthday-rose' },
+      { productId: 'prod-hydrangea-cloud', variantId: 'var-hydrangea-white' },
+      { productId: 'prod-birthday-meadow', variantId: 'var-birthday-lavender' },
+    ],
   },
 ];
 
@@ -89,11 +106,17 @@ export function HomePage() {
       {HOME_SHOWCASES.map((showcase, index) => {
         const isFirst = index === 0;
         const sectionProducts = flowerProducts.filter((p) => p.category === showcase.categoryId);
-        const variantCount = sectionProducts.reduce((sum, p) => sum + p.variants.length, 0);
         const minPrice = sectionProducts.length
           ? Math.min(...sectionProducts.flatMap((p) => p.variants.map((v) => v.price)))
           : 0;
         const HeadingTag = isFirst ? 'h1' : 'h2';
+
+        const cards = showcase.cards
+          .map((ref) => {
+            const product = flowerProducts.find((p) => p.id === ref.productId);
+            return product ? { product, variantId: ref.variantId } : null;
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null);
 
         return (
           <section key={showcase.id} id={showcase.id} className="w-full bg-white">
@@ -172,40 +195,15 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Corresponding category products directly beneath the banner */}
-            <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 md:py-16 lg:px-8 lg:py-20">
-              <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-12 md:items-start lg:gap-x-8">
-                <div className="col-span-2 flex flex-col justify-between border-b border-[#E0E0E0] pb-6 md:col-span-4 md:h-full md:border-b-0 md:border-r md:pb-0 md:pr-8 lg:pr-10">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#666666]">
-                      {sectionProducts.length} thiết kế · {variantCount} sắc màu
-                    </p>
-                    <h3 className="mt-2.5 text-2xl font-bold tracking-[-0.02em] text-black sm:text-3xl">
-                      {showcase.title}
-                    </h3>
-                    <p className="mt-3 max-w-xs text-[13px] leading-[1.7] text-[#555555] sm:text-[14px]">
-                      {showcase.productNote}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 md:mt-10 md:flex-col md:items-start">
-                    <p className="tabular-price text-[13px] text-[#555555]">
-                      Chỉ từ <span className="font-bold text-black">{formatPrice(minPrice)}</span>
-                    </p>
-                    <Link
-                      to={`/collections?category=${showcase.categoryId}`}
-                      className="inline-flex h-10 items-center gap-2 border border-black bg-white px-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-black transition-colors hover:bg-black hover:text-white"
-                    >
-                      Xem tất cả
-                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </Link>
-                  </div>
-                </div>
-
-                {sectionProducts.map((product) => (
-                  <div key={product.id} className="md:col-span-4">
-                    <ProductCard product={product} />
-                  </div>
+            {/* 4 products on 1 compact row directly beneath the banner */}
+            <div className="mx-auto max-w-[1440px] px-2.5 py-6 sm:px-4 sm:py-8 lg:px-5 lg:py-10">
+              <div className="grid grid-cols-2 gap-x-2 gap-y-6 sm:gap-x-2.5 lg:grid-cols-4 lg:gap-x-3">
+                {cards.map(({ product, variantId }) => (
+                  <ProductCard
+                    key={`${product.id}-${variantId}`}
+                    product={product}
+                    initialVariantId={variantId}
+                  />
                 ))}
               </div>
             </div>
