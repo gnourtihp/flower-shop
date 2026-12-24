@@ -90,7 +90,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             className="h-8 w-8 shrink-0 object-contain md:h-9 md:w-9"
           />
           <span className="text-[13px] tracking-[0.1em] sm:text-[14px]">
-            Uyn Uyn
+            UU
           </span>
         </Link>
 

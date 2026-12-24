@@ -263,7 +263,7 @@ export function HomePage() {
               />
 
               {/* Legible directional scrim that keeps right-side florals bright and pure */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/38 to-black/14 md:bg-gradient-to-r md:from-black/62 md:via-black/26 md:to-transparent" />
+              {/* <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/38 to-black/14 md:bg-gradient-to-r md:from-black/62 md:via-black/26 md:to-transparent" /> */}
 
               <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-end px-5 pb-11 sm:px-8  md:pb-15 lg:px-10">
                 <div className="max-w-lg text-white">
@@ -276,7 +276,7 @@ export function HomePage() {
                   <p className="mt-3 text-[14px] leading-relaxed text-white/90 sm:text-[15px]">
                     {showcase.bannerDescription}
                   </p>
-                  <p className="tabular-price mt-3 text-[14px] font-bold text-white sm:text-[15px]">
+                  <p className="tabular-price mt-3 text-[22px] font-bold text-white sm:text-[28px]">
                     Từ {formatPrice(minPrice)}
                   </p>
                 </div>
@@ -350,7 +350,7 @@ export function HomePage() {
           src={assetUrl('/images/banner-seasonal.jpg')}
           alt="Đặt thiết kế hoa theo yêu cầu"
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-right opacity-55"
+          className="absolute inset-0 h-full w-full object-cover object-right opacity-75"
         />
         <div className="relative mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-5 py-16 sm:px-8 md:flex-row md:items-center md:py-20 lg:px-10">
           <div className="max-w-xl">
