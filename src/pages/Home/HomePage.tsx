@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageTransition } from '../../components/common/PageTransition';
 import { ProductCard } from '../../components/products/ProductCard';
@@ -28,11 +28,25 @@ interface HeroShowcaseSection {
   cards: ShowcaseCardRef[];
 }
 
+interface CategoryQuickItem {
+  id: FlowerCategoryId;
+  label: string;
+  image: string;
+}
+
+const CATEGORY_QUICK_ITEMS: CategoryQuickItem[] = [
+  { id: 'birthday', label: 'Hoa sinh nhật', image: assetUrl('/images/cat-birthday.jpg') },
+  { id: 'romantic', label: 'Hoa tình yêu', image: assetUrl('/images/cat-romantic.jpg') },
+  { id: 'wedding', label: 'Hoa cưới', image: assetUrl('/images/cat-wedding.jpg') },
+  { id: 'opening', label: 'Hoa khai trương', image: assetUrl('/images/cat-opening.jpg') },
+  { id: 'seasonal', label: 'Hoa theo mùa', image: assetUrl('/images/cat-seasonal.jpg') },
+];
+
 const HOME_SHOWCASES: HeroShowcaseSection[] = [
   {
     id: 'showcase-romantic',
     categoryId: 'romantic',
-    eyebrow: 'Mộc Hoa Atelier · Romantic Collection',
+    eyebrow: 'Romantic Collection',
     title: 'Hoa Tình Yêu',
     bannerDescription:
       'Hồng vườn cổ điển và mẫu đơn nhập khẩu. Sắc màu tinh giản, kết thủ công để lưu giữ trọn vẹn cảm xúc.',
@@ -92,6 +106,21 @@ export function HomePage() {
     'Mộc Hoa Atelier — Không gian trưng bày hoa nghệ thuật tối giản với các thiết kế hoa tươi cho sinh nhật, kỷ niệm, ngày cưới và khai trương.'
   );
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  const toggleVideoPlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  };
+
   const extraCategories = EXTRA_CATEGORY_IDS.map((id) => {
     const category = getCategoryById(id);
     const products = flowerProducts.filter((p) => p.category === id);
@@ -103,13 +132,117 @@ export function HomePage() {
 
   return (
     <PageTransition>
-      {HOME_SHOWCASES.map((showcase, index) => {
-        const isFirst = index === 0;
+      {/* 1. Primary Full-Bleed Short Video Hero Banner */}
+      <section
+        id="hero-video-banner"
+        className="relative h-[84svh] min-h-[520px] w-full overflow-hidden bg-[#1B1B1B] md:h-[82vh] md:min-h-[580px] md:max-h-[820px]"
+      >
+        <video
+          ref={videoRef}
+          src={assetUrl('/videos/hero-atelier.mp4')}
+          poster={assetUrl('/images/hero-atelier-poster.jpg')}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label="Mộc Hoa Atelier — Bộ sưu tập hoa nghệ thuật"
+          className="h-full w-full object-cover object-[68%_center] md:object-center"
+        />
+
+        {/* Directional gradient scrim keeping florals luminous and typography sharp */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/72 via-black/26 to-black/18 md:bg-gradient-to-r md:from-black/58 md:via-black/24 md:to-transparent" />
+
+        {/* Uniqlo-style Circular Pause / Play Control */}
+        <button
+          id="hero-video-toggle"
+          type="button"
+          onClick={toggleVideoPlayback}
+          aria-label={isPlaying ? 'Tạm dừng video nền' : 'Phát video nền'}
+          aria-pressed={!isPlaying}
+          className="absolute right-4 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/85 bg-black/20 text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-black sm:right-6 md:right-8 md:h-10 md:w-10"
+        >
+          {isPlaying ? (
+            <Pause className="h-4 w-4" strokeWidth={1.75} />
+          ) : (
+            <Play className="h-4 w-4 translate-x-[1px]" strokeWidth={1.75} />
+          )}
+        </button>
+
+        {/* Hero Editorial Copy */}
+        <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-end px-5 pb-11 sm:px-8 md:items-center md:pb-0 lg:px-10">
+          <div className="max-w-lg text-white">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/85">
+              Mộc Hoa Atelier
+            </p>
+            <h1 className="mt-2.5 text-3xl font-medium leading-[1.12] tracking-[-0.02em] sm:text-5xl lg:text-[54px]">
+              Vẻ đẹp tĩnh tại
+              <br />
+              từ từng cánh hoa
+            </h1>
+            <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/90 sm:text-[15px]">
+              Thiết kế hoa tươi tối giản theo mùa. Tuyển chọn mỗi sáng và kết thủ công gửi trao trọn
+              vẹn cảm xúc.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/collections"
+                id="hero-cta-collections"
+                className="inline-flex h-11 items-center gap-2 bg-white px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-black transition-colors hover:bg-[#EAEAEA]"
+              >
+                Khám phá ngay
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+              </Link>
+              <Link
+                to="/booking"
+                id="hero-cta-booking"
+                className="inline-flex h-11 items-center border border-white/80 bg-black/20 px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-black"
+              >
+                Đặt hoa ngay
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Shop by Category Strip (Uniqlo floating cutout style) */}
+      <section id="shop-by-category" className="w-full bg-white py-8 sm:py-10 md:py-12">
+        <div className="mx-auto max-w-[1440px]">
+          <h2 className="px-4 text-[18px] font-medium tracking-[-0.01em] text-[#1B1B1B] sm:px-6 sm:text-[22px] lg:px-8">
+            Tìm theo danh mục
+          </h2>
+
+          <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mt-6 sm:px-6 md:grid md:grid-cols-5 md:gap-4 lg:gap-8 lg:px-8">
+            {CATEGORY_QUICK_ITEMS.map((item) => (
+              <Link
+                key={item.id}
+                to={`/collections?category=${item.id}`}
+                id={`quick-cat-${item.id}`}
+                className="group flex w-[30vw] min-w-[108px] max-w-[136px] shrink-0 flex-col items-center text-center md:w-auto md:min-w-0 md:max-w-none"
+              >
+                <div className="aspect-square w-full overflow-hidden bg-white p-1.5 sm:p-2 md:p-3">
+                  <img
+                    src={item.image}
+                    alt={item.label}
+                    className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.05]"
+                  />
+                </div>
+                <span className="mt-1.5 text-[11px] font-medium uppercase leading-snug tracking-[0.04em] text-[#1B1B1B] group-hover:underline sm:text-[12px]">
+                  {item.label}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Three Full-Bleed Category Banners + Compact 4-Card Single Row */}
+      {HOME_SHOWCASES.map((showcase) => {
         const sectionProducts = flowerProducts.filter((p) => p.category === showcase.categoryId);
         const minPrice = sectionProducts.length
           ? Math.min(...sectionProducts.flatMap((p) => p.variants.map((v) => v.price)))
           : 0;
-        const HeadingTag = isFirst ? 'h1' : 'h2';
 
         const cards = showcase.cards
           .map((ref) => {
@@ -121,32 +254,14 @@ export function HomePage() {
         return (
           <section key={showcase.id} id={showcase.id} className="w-full bg-white">
             {/* Full-bleed edge-to-edge hero banner */}
-            <div
-              className={
-                isFirst
-                  ? 'group relative h-[86svh] min-h-[540px] w-full overflow-hidden bg-[#1B1B1B] md:h-[82vh] md:min-h-[600px] md:max-h-[820px]'
-                  : 'group relative h-[68svh] min-h-[440px] w-full overflow-hidden bg-[#1B1B1B] md:h-[70vh] md:min-h-[520px] md:max-h-[720px]'
-              }
-            >
-              {isFirst ? (
-                <motion.img
-                  src={showcase.image}
-                  alt={`${showcase.title} — Mộc Hoa Atelier`}
-                  initial={{ scale: 1.03 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ objectPosition: showcase.mobileObjectPosition }}
-                  className="h-full w-full object-cover md:!object-center"
-                />
-              ) : (
-                <img
-                  src={showcase.image}
-                  alt={`${showcase.title} — Mộc Hoa Atelier`}
-                  loading="lazy"
-                  style={{ objectPosition: showcase.mobileObjectPosition }}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] md:!object-center"
-                />
-              )}
+            <div className="group relative h-[68svh] min-h-[440px] w-full overflow-hidden bg-[#1B1B1B] md:h-[70vh] md:min-h-[520px] md:max-h-[720px]">
+              <img
+                src={showcase.image}
+                alt={`${showcase.title} — Mộc Hoa Atelier`}
+                loading="lazy"
+                style={{ objectPosition: showcase.mobileObjectPosition }}
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] md:!object-center"
+              />
 
               {/* Legible directional scrim that keeps right-side florals bright and pure */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/38 to-black/14 md:bg-gradient-to-r md:from-black/62 md:via-black/26 md:to-transparent" />
@@ -156,15 +271,9 @@ export function HomePage() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/85">
                     {showcase.eyebrow}
                   </p>
-                  <HeadingTag
-                    className={
-                      isFirst
-                        ? 'mt-2.5 text-4xl font-bold leading-[1.06] tracking-[-0.025em] sm:text-5xl lg:text-6xl'
-                        : 'mt-2.5 text-3xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-4xl lg:text-5xl'
-                    }
-                  >
+                  <h2 className="mt-2.5 text-3xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-4xl lg:text-5xl">
                     {showcase.title}
-                  </HeadingTag>
+                  </h2>
                   <p className="mt-3 text-[14px] leading-relaxed text-white/90 sm:text-[15px]">
                     {showcase.bannerDescription}
                   </p>
@@ -175,7 +284,7 @@ export function HomePage() {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Link
                       to={`/collections?category=${showcase.categoryId}`}
-                      id={isFirst ? 'hero-cta-collections' : `${showcase.id}-cta`}
+                      id={`${showcase.id}-cta`}
                       className="inline-flex h-11 items-center gap-2 bg-white px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-black transition-colors hover:bg-[#EAEAEA]"
                     >
                       {showcase.ctaLabel}
@@ -184,7 +293,6 @@ export function HomePage() {
                     {showcase.secondaryLabel && showcase.secondaryTo && (
                       <Link
                         to={showcase.secondaryTo}
-                        id="hero-cta-booking"
                         className="inline-flex h-11 items-center border border-white/80 bg-black/25 px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-black"
                       >
                         {showcase.secondaryLabel}
@@ -230,7 +338,7 @@ export function HomePage() {
                       src={category.image}
                       alt={category.name}
                       loading="lazy"
-                      className="h-14 w-14 shrink-0 object-cover bg-[#EAEAEA]"
+                      className="h-14 w-14 shrink-0 bg-[#EAEAEA] object-cover"
                     />
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold text-black group-hover:underline">
