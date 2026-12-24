@@ -49,6 +49,7 @@ export interface FlowerProduct {
   basePrice: number;
   variants: FlowerVariant[];
   featured: boolean;
+  badge?: string;
   editorialAspect?: 'portrait' | 'tall' | 'square';
   tags: string[];
   details: FlowerProductDetails;

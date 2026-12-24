@@ -59,24 +59,6 @@ export function Header({ onOpenSearch }: HeaderProps) {
           aria-label="Danh mục chính"
           className="hidden h-full items-center gap-1 lg:flex"
         >
-          <Link
-            to="/collections"
-            className={cn(
-              'relative flex h-full items-center px-3.5 text-[12px] font-medium uppercase tracking-[0.06em] transition-opacity hover:opacity-100',
-              isCollections && currentCat === 'all' ? 'opacity-100' : 'opacity-80'
-            )}
-          >
-            Tất cả
-            {isCollections && currentCat === 'all' && (
-              <span
-                className={cn(
-                  'absolute inset-x-3 bottom-0 h-[2px]',
-                  overlayMode ? 'bg-white' : 'bg-black'
-                )}
-              />
-            )}
-          </Link>
-
           {categories.map((cat) => {
             const active = isCollections && currentCat === cat.id;
             return (
