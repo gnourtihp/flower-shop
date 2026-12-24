@@ -98,7 +98,7 @@ export function ProductCard({
               type="button"
               onClick={(e) => stepVariant(-1, e)}
               aria-label={`Phiên bản trước của ${product.name}`}
-              className="absolute left-1.5 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black backdrop-blur-xs transition-colors hover:bg-white sm:left-2 sm:h-8 sm:w-8"
+              className="pointer-events-none absolute left-1.5 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black opacity-0 backdrop-blur-xs transition-all duration-200 hover:bg-white group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 sm:left-2 sm:h-8 sm:w-8"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -106,7 +106,7 @@ export function ProductCard({
               type="button"
               onClick={(e) => stepVariant(1, e)}
               aria-label={`Phiên bản tiếp theo của ${product.name}`}
-              className="absolute right-1.5 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black backdrop-blur-xs transition-colors hover:bg-white sm:right-2 sm:h-8 sm:w-8"
+              className="pointer-events-none absolute right-1.5 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black opacity-0 backdrop-blur-xs transition-all duration-200 hover:bg-white group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 sm:right-2 sm:h-8 sm:w-8"
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
             </button>
