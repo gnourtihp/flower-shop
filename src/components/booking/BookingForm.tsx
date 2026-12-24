@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import {
   Calendar,
   CheckCircle2,
-  ImagePlus,
   Loader2,
   MapPin,
   Sparkles,
