@@ -1,9 +1,16 @@
 import { useMemo } from 'react';
-import type { FlowerCategoryId, FlowerProduct, SortOption } from '../types/flower';
+import { getOccasionById } from '../data/occasions';
+import type {
+  FlowerCategoryId,
+  FlowerOccasionId,
+  FlowerProduct,
+  SortOption,
+} from '../types/flower';
 import { getMinPrice } from '../utils/format';
 
 export interface ProductFilterState {
   category: FlowerCategoryId | 'all';
+  occasion?: FlowerOccasionId | 'all';
   searchQuery: string;
   sortBy: SortOption;
 }
@@ -11,12 +18,21 @@ export interface ProductFilterState {
 export function useProductFilters(products: FlowerProduct[], filters: ProductFilterState) {
   return useMemo(() => {
     const query = filters.searchQuery.trim().toLowerCase();
+    const occasionObj =
+      filters.occasion && filters.occasion !== 'all'
+        ? getOccasionById(filters.occasion)
+        : undefined;
 
     const filtered = products.filter((product) => {
       const matchesCategory =
         filters.category === 'all' || product.category === filters.category;
 
       if (!matchesCategory) return false;
+
+      if (occasionObj && !occasionObj.productIds.includes(product.id)) {
+        return false;
+      }
+
       if (!query) return true;
 
       const haystack = [
@@ -48,5 +64,5 @@ export function useProductFilters(products: FlowerProduct[], filters: ProductFil
           return b.createdAt.localeCompare(a.createdAt);
       }
     });
-  }, [products, filters.category, filters.searchQuery, filters.sortBy]);
+  }, [products, filters.category, filters.occasion, filters.searchQuery, filters.sortBy]);
 }

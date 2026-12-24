@@ -3,6 +3,8 @@ import { flowerProducts } from '../data/flowers';
 import type {
   BookingRequestPayload,
   BookingSubmissionResult,
+  CustomBookingRequestPayload,
+  CustomBookingSubmissionResult,
   FlowerCategory,
   FlowerProduct,
 } from '../types/flower';
@@ -51,6 +53,21 @@ export const flowerService = {
 
     return {
       bookingCode: `MH-${datePart}-${randomCode}`,
+      submittedAt: new Date().toISOString(),
+      payload,
+    };
+  },
+
+  async submitCustomBookingRequest(
+    payload: CustomBookingRequestPayload
+  ): Promise<CustomBookingSubmissionResult> {
+    await new Promise((resolve) => setTimeout(resolve, 650));
+
+    const randomCode = Math.floor(1000 + Math.random() * 9000);
+    const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+
+    return {
+      bookingCode: `MH-TK-${datePart}-${randomCode}`,
       submittedAt: new Date().toISOString(),
       payload,
     };

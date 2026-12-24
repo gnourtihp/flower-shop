@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarCheck, ChevronRight, Home, LayoutGrid, Menu, Search, X } from 'lucide-react';
+import { CalendarCheck, ChevronRight, Heart, Home, Menu, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { categories } from '../../data/categories';
+import { useWishlist } from '../../hooks/useWishlist';
 import { cn } from '../../utils/format';
 
 interface BottomNavProps {
@@ -21,8 +22,9 @@ export function BottomNav({ onOpenSearch }: BottomNavProps) {
   }, [menuOpen]);
 
   const isHome = location.pathname === '/';
-  const isCollections = location.pathname.startsWith('/collections');
+  const isWishlist = location.pathname.startsWith('/wishlist');
   const isBooking = location.pathname.startsWith('/booking');
+  const { count: wishlistCount } = useWishlist();
 
   return (
     <>
@@ -45,15 +47,25 @@ export function BottomNav({ onOpenSearch }: BottomNavProps) {
           </NavLink>
 
           <NavLink
-            to="/collections"
+            to="/wishlist"
             onClick={() => setMenuOpen(false)}
             className={cn(
               'flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
-              isCollections && !menuOpen ? 'text-black' : 'text-[#666666]'
+              isWishlist && !menuOpen ? 'text-black' : 'text-[#666666]'
             )}
           >
-            <LayoutGrid className="h-[19px] w-[19px]" strokeWidth={isCollections ? 2.1 : 1.6} />
-            <span>Danh mục</span>
+            <span className="relative flex items-center justify-center">
+              <Heart
+                className={cn('h-[19px] w-[19px]', isWishlist && !menuOpen && 'fill-current')}
+                strokeWidth={isWishlist ? 2.1 : 1.6}
+              />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-2 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-black px-1 text-[9px] font-bold leading-none text-white">
+                  {wishlistCount > 99 ? '99+' : wishlistCount}
+                </span>
+              )}
+            </span>
+            <span>Yêu thích</span>
           </NavLink>
 
           {/* Elevated Center Circular Search Button */}

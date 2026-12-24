@@ -1,12 +1,14 @@
-import { RotateCcw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw, Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageTransition } from '../../components/common/PageTransition';
 import { ProductCard } from '../../components/products/ProductCard';
 import { categories } from '../../data/categories';
 import { flowerProducts } from '../../data/flowers';
+import { occasions } from '../../data/occasions';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useProductFilters } from '../../hooks/useProductFilters';
-import type { FlowerCategoryId, SortOption } from '../../types/flower';
+import type { FlowerCategoryId, FlowerOccasionId, SortOption } from '../../types/flower';
 import { cn } from '../../utils/format';
 
 const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
@@ -27,11 +29,47 @@ export function CollectionsPage() {
   const rawCat = (searchParams.get('category') as FlowerCategoryId | 'all') || 'all';
   const validCat: FlowerCategoryId | 'all' =
     rawCat === 'all' || categories.some((c) => c.id === rawCat) ? rawCat : 'all';
+
+  const rawOccasion = (searchParams.get('occasion') as FlowerOccasionId | 'all') || 'all';
+  const validOccasion: FlowerOccasionId | 'all' =
+    rawOccasion === 'all' || occasions.some((o) => o.id === rawOccasion)
+      ? rawOccasion
+      : 'all';
+
   const searchQuery = searchParams.get('q') ?? '';
   const sortBy = (searchParams.get('sort') as SortOption) || 'featured';
 
+  const occasionTrackRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  useEffect(() => {
+    const track = occasionTrackRef.current;
+    if (!track) return;
+
+    const updateScrollButtons = () => {
+      setCanScrollLeft(track.scrollLeft > 4);
+      setCanScrollRight(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+    };
+
+    const observer = new ResizeObserver(updateScrollButtons);
+    observer.observe(track);
+    track.addEventListener('scroll', updateScrollButtons, { passive: true });
+    return () => {
+      observer.disconnect();
+      track.removeEventListener('scroll', updateScrollButtons);
+    };
+  }, []);
+
+  const slideOccasions = (direction: -1 | 1) => {
+    const track = occasionTrackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * 240, behavior: 'smooth' });
+  };
+
   const filteredProducts = useProductFilters(flowerProducts, {
     category: validCat,
+    occasion: validOccasion,
     searchQuery,
     sortBy,
   });
@@ -52,6 +90,21 @@ export function CollectionsPage() {
 
   const activeCategoryObj =
     validCat === 'all' ? undefined : categories.find((c) => c.id === validCat);
+  const activeOccasionObj =
+    validOccasion === 'all' ? undefined : occasions.find((o) => o.id === validOccasion);
+
+  const pageTitle = activeCategoryObj
+    ? activeOccasionObj
+      ? `${activeCategoryObj.name} · ${activeOccasionObj.name}`
+      : activeCategoryObj.name
+    : activeOccasionObj
+      ? `Hoa ${activeOccasionObj.name}`
+      : 'Tất cả bộ sưu tập';
+
+  const pageDescription =
+    activeOccasionObj?.description ??
+    activeCategoryObj?.description ??
+    'Chọn nhanh ô màu bên dưới mỗi mẫu hoa để xem trước phiên bản màu sắc mà không cần chuyển trang.';
 
   return (
     <PageTransition>
@@ -59,12 +112,10 @@ export function CollectionsPage() {
         {/* Clean Page Header */}
         <div className="pb-5">
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-black sm:text-3xl">
-            {activeCategoryObj ? activeCategoryObj.name : 'Tất cả bộ sưu tập'}
+            {pageTitle}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-[13px] text-[#666666] sm:text-[14px]">
-            {activeCategoryObj
-              ? activeCategoryObj.description
-              : 'Chọn nhanh ô màu bên dưới mỗi mẫu hoa để xem trước phiên bản màu sắc mà không cần chuyển trang.'}
+          <p className="mt-1.5 max-w-3xl text-[13px] text-[#666666] sm:text-[14px]">
+            {pageDescription}
           </p>
         </div>
 
@@ -106,6 +157,80 @@ export function CollectionsPage() {
               </button>
             );
           })}
+        </div>
+
+        {/* Horizontal Slider for Flower Occasions */}
+        <div className="relative mt-3 flex items-center gap-2 border-b border-[#EEEEEE] pb-3">
+          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">
+            Dịp tặng:
+          </span>
+
+          {canScrollLeft && (
+            <button
+              type="button"
+              onClick={() => slideOccasions(-1)}
+              aria-label="Cuộn trái danh sách dịp tặng hoa"
+              className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#DCDCDC] bg-white text-black transition-colors hover:border-black"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </button>
+          )}
+
+          <div
+            ref={occasionTrackRef}
+            role="tablist"
+            aria-label="Lọc theo dịp tặng hoa"
+            className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto scroll-smooth"
+          >
+            <button
+              id="filter-occasion-all"
+              type="button"
+              role="tab"
+              aria-selected={validOccasion === 'all'}
+              onClick={() => updateParam('occasion', 'all', 'all')}
+              className={cn(
+                'shrink-0 whitespace-nowrap border px-3 py-1.5 text-[11px] font-medium transition-colors',
+                validOccasion === 'all'
+                  ? 'border-black bg-black text-white'
+                  : 'border-[#DCDCDC] bg-white text-[#444444] hover:border-black hover:text-black'
+              )}
+            >
+              Tất cả dịp
+            </button>
+
+            {occasions.map((occ) => {
+              const isActive = validOccasion === occ.id;
+              return (
+                <button
+                  key={occ.id}
+                  id={`filter-occasion-${occ.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => updateParam('occasion', occ.id, 'all')}
+                  className={cn(
+                    'shrink-0 whitespace-nowrap border px-3 py-1.5 text-[11px] font-medium transition-colors',
+                    isActive
+                      ? 'border-black bg-black text-white'
+                      : 'border-[#DCDCDC] bg-white text-[#444444] hover:border-black hover:text-black'
+                  )}
+                >
+                  {occ.name}
+                </button>
+              );
+            })}
+          </div>
+
+          {canScrollRight && (
+            <button
+              type="button"
+              onClick={() => slideOccasions(1)}
+              aria-label="Cuộn phải danh sách dịp tặng hoa"
+              className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#DCDCDC] bg-white text-black transition-colors hover:border-black"
+            >
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </button>
+          )}
         </div>
 
         {/* Compact Toolbar: Count + Search + Sort */}

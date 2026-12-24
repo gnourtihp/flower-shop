@@ -87,7 +87,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             onClick={(e) => e.stopPropagation()}
             className="max-h-[90vh] w-full overflow-y-auto bg-white shadow-sm"
           >
-            <div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-7">
+            <div className="mx-auto max-w-6xl px-5 py-5 sm:px-0 sm:py-4">
               <form onSubmit={handleSubmit} className="flex items-center gap-3 border-b border-black pb-3">
                 <Search className="h-5 w-5 shrink-0 text-[#1B1B1B]" strokeWidth={1.75} />
                 <input

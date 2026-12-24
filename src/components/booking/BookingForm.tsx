@@ -1,130 +1,195 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
-import { Calendar, CheckCircle2, Loader2, MapPin, Minus, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import {
+  Calendar,
+  CheckCircle2,
+  ImagePlus,
+  Loader2,
+  MapPin,
+  Sparkles,
+  Upload,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { flowerService } from '../../services/flowerService';
-import type { BookingSubmissionResult, FlowerProduct } from '../../types/flower';
-import { cn, formatDateVi, formatPrice, getTodayInputValue } from '../../utils/format';
+import type {
+  CustomBookingSubmissionResult,
+  CustomReferenceImage,
+} from '../../types/flower';
+import { customerContactFields } from '../../utils/bookingSchema';
+import { cn, formatDateVi, getTodayInputValue } from '../../utils/format';
 
-const bookingSchema = z.object({
-  customerName: z
-    .string()
-    .trim()
-    .min(2, 'Vui lòng nhập họ và tên (tối thiểu 2 ký tự).'),
-  phoneNumber: z
-    .string()
-    .trim()
-    .regex(/^(0|\+84)[0-9\s.-]{8,13}$/, 'Vui lòng nhập số điện thoại hợp lệ (ví dụ: 0908 612 489).'),
-  email: z
-    .string()
-    .trim()
-    .email('Địa chỉ email chưa đúng định dạng.')
-    .optional()
-    .or(z.literal('')),
-  productId: z.string().min(1, 'Vui lòng chọn mẫu hoa.'),
-  variantId: z.string().min(1, 'Vui lòng chọn phiên bản màu sắc.'),
-  quantity: z
-    .number({ error: 'Số lượng không hợp lệ.' })
-    .int('Số lượng phải là số nguyên.')
-    .min(1, 'Số lượng tối thiểu là 1.')
-    .max(50, 'Vui lòng liên hệ trực tiếp nếu cần đặt trên 50 sản phẩm.'),
-  deliveryDate: z.string().min(1, 'Vui lòng chọn ngày giao hoa mong muốn.'),
-  deliveryAddress: z
-    .string()
-    .trim()
-    .min(6, 'Vui lòng nhập địa chỉ giao hoa đầy đủ.'),
-  notes: z.string().max(600, 'Ghi chú tối đa 600 ký tự.').optional(),
-});
+const MAX_REFERENCE_IMAGES = 3;
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
-type BookingFormValues = z.infer<typeof bookingSchema>;
+const OCCASION_OPTIONS = [
+  'Sinh nhật',
+  'Kỷ niệm / Tình yêu',
+  'Khai trương',
+  'Ngày cưới / Hoa cầm tay',
+  'Tặng đối tác / Sự kiện',
+  'Khác',
+];
 
-interface BookingFormProps {
-  products: FlowerProduct[];
-  initialProductId?: string;
-  initialVariantId?: string;
+const COLOR_TONE_SUGGESTIONS = [
+  'Theo ảnh mẫu',
+  'Đỏ nhung & trầm ấm',
+  'Hồng phấn pastel',
+  'Trắng kem tinh khôi',
+  'Vàng nắng rạng rỡ',
+  'Tím oải hương',
+];
+
+const BUDGET_OPTIONS = [
+  'Dưới 500.000đ',
+  '500.000đ – 1.000.000đ',
+  '1.000.000đ – 2.000.000đ',
+  '2.000.000đ – 3.500.000đ',
+  'Trên 3.500.000đ',
+  'Tư vấn & báo giá theo mẫu ảnh',
+];
+
+const customBookingSchema = z
+  .object({
+    ...customerContactFields,
+    occasion: z.string().min(1, 'Vui lòng chọn dịp tặng hoa.'),
+    colorTone: z.string().trim().min(1, 'Vui lòng nhập hoặc chọn tone màu.'),
+    budgetRange: z.string().min(1, 'Vui lòng chọn mức ngân sách dự kiến.'),
+    designDescription: z
+      .string()
+      .trim()
+      .max(1000, 'Mô tả tối đa 1000 ký tự.'),
+    notes: z.string().max(600, 'Ghi chú tối đa 600 ký tự.').optional(),
+  });
+
+type CustomBookingFormValues = z.infer<typeof customBookingSchema>;
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'));
+    reader.readAsDataURL(file);
+  });
 }
 
-export function BookingForm({
-  products,
-  initialProductId,
-  initialVariantId,
-}: BookingFormProps) {
-  const defaultProduct =
-    products.find((p) => p.id === initialProductId) ?? products[0];
-  const defaultVariant =
-    defaultProduct.variants.find((v) => v.id === initialVariantId) ??
-    defaultProduct.variants[0];
-
-  const [submission, setSubmission] = useState<BookingSubmissionResult | null>(null);
+export function BookingForm() {
+  const [referenceImages, setReferenceImages] = useState<CustomReferenceImage[]>([]);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [submission, setSubmission] =
+    useState<CustomBookingSubmissionResult | null>(null);
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
+    setError,
+    clearErrors,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<BookingFormValues>({
-    resolver: zodResolver(bookingSchema),
+  } = useForm<CustomBookingFormValues>({
+    resolver: zodResolver(customBookingSchema),
     defaultValues: {
       customerName: '',
       phoneNumber: '',
       email: '',
-      productId: defaultProduct.id,
-      variantId: defaultVariant.id,
-      quantity: 1,
+      occasion: OCCASION_OPTIONS[0],
+      colorTone: COLOR_TONE_SUGGESTIONS[0],
+      budgetRange: BUDGET_OPTIONS[1],
+      designDescription: '',
       deliveryDate: getTodayInputValue(),
       deliveryAddress: '',
       notes: '',
     },
   });
 
-  const watchedProductId = watch('productId');
-  const watchedVariantId = watch('variantId');
-  const watchedQuantity = watch('quantity') || 1;
+  const watchedOccasion = useWatch({ control, name: 'occasion' }) ?? OCCASION_OPTIONS[0];
+  const watchedColorTone = useWatch({ control, name: 'colorTone' }) ?? '';
+  const watchedBudgetRange =
+    useWatch({ control, name: 'budgetRange' }) ?? BUDGET_OPTIONS[1];
+  const watchedDeliveryDate =
+    useWatch({ control, name: 'deliveryDate' }) ?? getTodayInputValue();
 
-  const selectedProduct =
-    products.find((p) => p.id === watchedProductId) ?? defaultProduct;
-  const selectedVariant =
-    selectedProduct.variants.find((v) => v.id === watchedVariantId) ??
-    selectedProduct.variants[0];
+  const processFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setUploadError(null);
 
-  useEffect(() => {
-    const belongs = selectedProduct.variants.some((v) => v.id === watchedVariantId);
-    if (!belongs) {
-      setValue('variantId', selectedProduct.variants[0].id, { shouldValidate: true });
+    const remainingSlots = MAX_REFERENCE_IMAGES - referenceImages.length;
+    if (remainingSlots <= 0) {
+      setUploadError(`Bạn chỉ có thể tải lên tối đa ${MAX_REFERENCE_IMAGES} ảnh mẫu.`);
+      return;
     }
-  }, [selectedProduct, watchedVariantId, setValue]);
 
-  useEffect(() => {
-    if (initialProductId) {
-      const targetProd = products.find((p) => p.id === initialProductId);
-      if (targetProd) {
-        setValue('productId', targetProd.id);
-        const targetVar =
-          targetProd.variants.find((v) => v.id === initialVariantId) ??
-          targetProd.variants[0];
-        setValue('variantId', targetVar.id);
+    const incoming = Array.from(fileList).slice(0, remainingSlots);
+    const rejected: string[] = [];
+    const added: CustomReferenceImage[] = [];
+
+    for (const file of incoming) {
+      if (!file.type.startsWith('image/')) {
+        rejected.push(`${file.name} không phải định dạng ảnh.`);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        rejected.push(`${file.name} vượt quá dung lượng 5MB.`);
+        continue;
+      }
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        added.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          name: file.name,
+          dataUrl,
+        });
+      } catch {
+        rejected.push(`Không thể đọc ảnh ${file.name}.`);
       }
     }
-  }, [initialProductId, initialVariantId, products, setValue]);
 
-  const estimatedTotal = selectedVariant.price * watchedQuantity;
+    if (fileList.length > remainingSlots) {
+      rejected.push(`Đã giới hạn tối đa ${MAX_REFERENCE_IMAGES} ảnh mẫu.`);
+    }
 
-  const onSubmit = async (values: BookingFormValues) => {
-    const result = await flowerService.submitBookingRequest({
+    if (added.length > 0) {
+      setReferenceImages((prev) => [...prev, ...added]);
+      clearErrors('designDescription');
+    }
+    if (rejected.length > 0) {
+      setUploadError(rejected.join(' '));
+    }
+  };
+
+  const handleRemoveImage = (id: string) => {
+    setReferenceImages((prev) => prev.filter((img) => img.id !== id));
+    setUploadError(null);
+  };
+
+  const onSubmit = async (values: CustomBookingFormValues) => {
+    if (referenceImages.length === 0 && values.designDescription.trim().length < 10) {
+      setError('designDescription', {
+        type: 'manual',
+        message:
+          'Vui lòng tải lên ít nhất 1 ảnh mẫu hoặc mô tả chi tiết mẫu hoa mong muốn (tối thiểu 10 ký tự).',
+      });
+      return;
+    }
+
+    const result = await flowerService.submitCustomBookingRequest({
       customerName: values.customerName,
       phoneNumber: values.phoneNumber,
       email: values.email || undefined,
-      productId: values.productId,
-      variantId: values.variantId,
-      quantity: values.quantity,
+      occasion: values.occasion,
+      colorTone: values.colorTone,
+      budgetRange: values.budgetRange,
+      designDescription: values.designDescription.trim(),
+      referenceImages,
       deliveryDate: values.deliveryDate,
       deliveryAddress: values.deliveryAddress,
-      notes: values.notes || undefined,
+      notes: values.notes?.trim() || undefined,
     });
     setSubmission(result);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -143,76 +208,91 @@ export function BookingForm({
             <CheckCircle2 className="h-6 w-6" strokeWidth={1.75} />
           </div>
           <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#666666]">
-            Yêu cầu đã được ghi nhận
+            Đã tiếp nhận yêu cầu thiết kế riêng
           </p>
           <h2 className="mt-2 text-2xl font-bold text-black sm:text-3xl">
             Cảm ơn bạn, {submission.payload.customerName}
           </h2>
           <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-[#555555]">
-            Mộc Hoa Atelier sẽ liên hệ lại qua số{' '}
+            Đội ngũ florist của Mộc Hoa Atelier sẽ xem mẫu tham khảo và liên hệ qua số{' '}
             <strong className="font-semibold text-black">
               {submission.payload.phoneNumber}
             </strong>{' '}
-            trong vòng 30 phút để xác nhận tình trạng hoa tươi và chi tiết giao nhận.
+            trong vòng 30 phút để tư vấn loại hoa phù hợp và báo giá chi tiết.
           </p>
           <div className="mt-5 border border-black bg-white px-5 py-2 text-xs font-medium tracking-[0.08em] text-black">
             MÃ YÊU CẦU: <strong className="font-bold">{submission.bookingCode}</strong>
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 border-t border-[#DCDCDC] pt-7 sm:grid-cols-12">
-          <div className="sm:col-span-4">
-            <div className="aspect-[3/4] overflow-hidden bg-white">
-              <img
-                src={selectedVariant.thumbnail}
-                alt={`${selectedProduct.name} — ${selectedVariant.name}`}
-                className="h-full w-full object-cover"
-              />
+        <div className="mt-8 space-y-6 border-t border-[#DCDCDC] pt-7">
+          {submission.payload.referenceImages.length > 0 && (
+            <div>
+              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#666666]">
+                Hình mẫu khách đã gửi ({submission.payload.referenceImages.length})
+              </p>
+              <div className="grid grid-cols-3 gap-3">
+                {submission.payload.referenceImages.map((img) => (
+                  <div
+                    key={img.id}
+                    className="aspect-[3/4] overflow-hidden border border-[#DCDCDC] bg-white"
+                  >
+                    <img
+                      src={img.dataUrl}
+                      alt={img.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="space-y-3 text-sm sm:col-span-8">
-            <p className="text-xl font-bold text-black">{selectedProduct.name}</p>
-            <div className="flex items-center gap-2 text-[#555555]">
-              <span
-                className="h-3 w-3 border border-black/15"
-                style={{ backgroundColor: selectedVariant.color }}
-              />
-              <span>Phiên bản: {selectedVariant.name}</span>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 border-y border-[#DCDCDC] py-4 text-xs sm:grid-cols-3 sm:text-sm">
+            <div>
+              <p className="text-[#666666]">Dịp tặng</p>
+              <p className="mt-0.5 font-semibold text-black">
+                {submission.payload.occasion}
+              </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 border-y border-[#DCDCDC] py-4 text-xs sm:text-sm">
-              <div>
-                <p className="text-[#666666]">Số lượng</p>
-                <p className="mt-0.5 font-semibold text-black">
-                  {submission.payload.quantity} sản phẩm
+            <div>
+              <p className="text-[#666666]">Tone màu mong muốn</p>
+              <p className="mt-0.5 font-semibold text-black">
+                {submission.payload.colorTone}
+              </p>
+            </div>
+            <div>
+              <p className="text-[#666666]">Ngân sách dự kiến</p>
+              <p className="mt-0.5 font-semibold text-black">
+                {submission.payload.budgetRange}
+              </p>
+            </div>
+            <div>
+              <p className="text-[#666666]">Ngày giao dự kiến</p>
+              <p className="mt-0.5 font-semibold text-black">
+                {formatDateVi(submission.payload.deliveryDate)}
+              </p>
+            </div>
+            <div className="sm:col-span-2">
+              <p className="text-[#666666]">Địa chỉ giao hoa</p>
+              <p className="mt-0.5 font-semibold text-black">
+                {submission.payload.deliveryAddress}
+              </p>
+            </div>
+            {submission.payload.designDescription && (
+              <div className="sm:col-span-3">
+                <p className="text-[#666666]">Mô tả mẫu hoa mong muốn</p>
+                <p className="mt-0.5 whitespace-pre-line text-[#1B1B1B]">
+                  {submission.payload.designDescription}
                 </p>
               </div>
-              <div>
-                <p className="text-[#666666]">Ngày giao dự kiến</p>
-                <p className="mt-0.5 font-semibold text-black">
-                  {formatDateVi(submission.payload.deliveryDate)}
-                </p>
+            )}
+            {submission.payload.notes && (
+              <div className="sm:col-span-3">
+                <p className="text-[#666666]">Ghi chú thêm</p>
+                <p className="mt-0.5 text-[#444444]">{submission.payload.notes}</p>
               </div>
-              <div className="col-span-2">
-                <p className="text-[#666666]">Địa chỉ giao hoa</p>
-                <p className="mt-0.5 font-semibold text-black">
-                  {submission.payload.deliveryAddress}
-                </p>
-              </div>
-              {submission.payload.notes && (
-                <div className="col-span-2">
-                  <p className="text-[#666666]">Ghi chú thêm</p>
-                  <p className="mt-0.5 text-[#444444]">{submission.payload.notes}</p>
-                </div>
-              )}
-            </div>
-            <div className="flex items-baseline justify-between pt-1">
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#666666]">
-                Ước tính tham khảo
-              </span>
-              <span className="tabular-price text-2xl font-bold text-black">
-                {formatPrice(estimatedTotal)}
-              </span>
-            </div>
+            )}
           </div>
         </div>
 
@@ -221,14 +301,17 @@ export function BookingForm({
             type="button"
             onClick={() => {
               setSubmission(null);
+              setReferenceImages([]);
+              setUploadError(null);
               reset({
-                productId: selectedProduct.id,
-                variantId: selectedVariant.id,
-                quantity: 1,
-                deliveryDate: getTodayInputValue(),
                 customerName: '',
                 phoneNumber: '',
                 email: '',
+                occasion: OCCASION_OPTIONS[0],
+                colorTone: COLOR_TONE_SUGGESTIONS[0],
+                budgetRange: BUDGET_OPTIONS[1],
+                designDescription: '',
+                deliveryDate: getTodayInputValue(),
                 deliveryAddress: '',
                 notes: '',
               });
@@ -241,7 +324,7 @@ export function BookingForm({
             to="/collections"
             className="flex h-11 items-center justify-center bg-black px-7 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#333333]"
           >
-            Tiếp tục xem bộ sưu tập
+            Xem bộ sưu tập có sẵn
           </Link>
         </div>
       </motion.div>
@@ -256,28 +339,130 @@ export function BookingForm({
     >
       {/* Left: Form Inputs */}
       <div className="space-y-9 lg:col-span-7">
-        {/* Section 1 */}
+        {/* Section 1: Reference Images & Design Preferences */}
         <section className="space-y-5">
           <h2 className="border-b border-black pb-2.5 text-[14px] font-bold uppercase tracking-[0.08em] text-black">
-            1. Lựa chọn mẫu hoa
+            1. Hình ảnh & mô tả mẫu hoa mong muốn
           </h2>
 
+          {/* Image Upload Zone */}
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <label
+                htmlFor="custom-reference-upload"
+                className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
+              >
+                Hình mẫu hoa của bạn (tối đa {MAX_REFERENCE_IMAGES} ảnh)
+              </label>
+              <span className="text-[11px] text-[#757575]">
+                {referenceImages.length}/{MAX_REFERENCE_IMAGES} ảnh
+              </span>
+            </div>
+
+            <label
+              htmlFor="custom-reference-upload"
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (referenceImages.length < MAX_REFERENCE_IMAGES) {
+                  setIsDraggingOver(true);
+                }
+              }}
+              onDragLeave={() => setIsDraggingOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDraggingOver(false);
+                void processFiles(e.dataTransfer.files);
+              }}
+              className={cn(
+                'block border border-dashed p-6 text-center transition-colors',
+                referenceImages.length >= MAX_REFERENCE_IMAGES
+                  ? 'cursor-not-allowed border-[#DCDCDC] bg-[#F4F4F4] opacity-65'
+                  : isDraggingOver
+                    ? 'cursor-pointer border-black bg-[#F0F0F0]'
+                    : 'cursor-pointer border-[#BDBDBD] bg-[#FAFAFA] hover:border-black'
+              )}
+            >
+              <input
+                id="custom-reference-upload"
+                type="file"
+                accept="image/*"
+                multiple
+                disabled={referenceImages.length >= MAX_REFERENCE_IMAGES}
+                onChange={(e) => {
+                  void processFiles(e.target.files);
+                  e.target.value = '';
+                }}
+                className="sr-only"
+              />
+
+              <div className="mx-auto flex h-11 w-11 items-center justify-center border border-[#DCDCDC] bg-white text-black">
+                <Upload className="h-5 w-5" strokeWidth={1.6} />
+              </div>
+
+              <p className="mt-3 text-[13px] font-medium text-black">
+                {referenceImages.length >= MAX_REFERENCE_IMAGES
+                  ? `Đã đạt giới hạn ${MAX_REFERENCE_IMAGES} ảnh mẫu`
+                  : 'Nhấn vào bất kỳ đâu hoặc kéo thả ảnh mẫu hoa vào đây'}
+              </p>
+              <p className="mt-1 text-[11px] text-[#757575]">
+                Hỗ trợ JPG, PNG, WEBP · Tối đa 5MB mỗi ảnh
+              </p>
+
+              
+            </label>
+
+            {uploadError && (
+              <p className="mt-2 text-xs text-[#B3261E]">{uploadError}</p>
+            )}
+
+            {referenceImages.length > 0 && (
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                {referenceImages.map((img) => (
+                  <div
+                    key={img.id}
+                    className="group relative overflow-hidden border border-[#E0E0E0] bg-[#F4F4F4]"
+                  >
+                    <div className="aspect-[3/4] w-full overflow-hidden">
+                      <img
+                        src={img.dataUrl}
+                        alt={img.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveImage(img.id)}
+                      aria-label={`Xóa ảnh ${img.name}`}
+                      className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center bg-black/80 text-white transition-colors hover:bg-black"
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={2} />
+                    </button>
+                    <p className="truncate bg-white px-2 py-1 text-[10px] text-[#555555]">
+                      {img.name}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Occasion & Budget */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
-                htmlFor="booking-product"
+                htmlFor="custom-occasion"
                 className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
               >
-                Mẫu hoa *
+                Dịp tặng hoa *
               </label>
               <select
-                id="booking-product"
-                {...register('productId')}
+                id="custom-occasion"
+                {...register('occasion')}
                 className="h-11 w-full border border-[#C4C4C4] bg-white px-3 text-sm text-black focus:border-black focus:outline-none"
               >
-                {products.map((product) => (
-                  <option key={product.id} value={product.id}>
-                    {product.name}
+                {OCCASION_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
                   </option>
                 ))}
               </select>
@@ -285,96 +470,98 @@ export function BookingForm({
 
             <div>
               <label
-                htmlFor="booking-quantity"
+                htmlFor="custom-budget"
                 className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
               >
-                Số lượng *
+                Ngân sách dự kiến *
               </label>
-              <div className="flex h-11 items-center border border-[#C4C4C4] bg-white">
-                <button
-                  type="button"
-                  aria-label="Giảm số lượng"
-                  onClick={() =>
-                    setValue('quantity', Math.max(1, watchedQuantity - 1), {
-                      shouldValidate: true,
-                    })
-                  }
-                  className="flex h-full w-11 items-center justify-center text-black hover:bg-[#F4F4F4]"
-                >
-                  <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </button>
-                <input
-                  id="booking-quantity"
-                  type="number"
-                  min={1}
-                  max={50}
-                  {...register('quantity', { valueAsNumber: true })}
-                  className="tabular-price h-full w-full bg-transparent text-center text-sm font-medium text-black focus:outline-none"
-                />
-                <button
-                  type="button"
-                  aria-label="Tăng số lượng"
-                  onClick={() =>
-                    setValue('quantity', Math.min(50, watchedQuantity + 1), {
-                      shouldValidate: true,
-                    })
-                  }
-                  className="flex h-full w-11 items-center justify-center text-black hover:bg-[#F4F4F4]"
-                >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </button>
-              </div>
-              {errors.quantity && (
-                <p className="mt-1 text-xs text-[#B3261E]">{errors.quantity.message}</p>
-              )}
+              <select
+                id="custom-budget"
+                {...register('budgetRange')}
+                className="h-11 w-full border border-[#C4C4C4] bg-white px-3 text-sm text-black focus:border-black focus:outline-none"
+              >
+                {BUDGET_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
+          {/* Color Tone */}
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]">
-              Phiên bản màu sắc *
-            </p>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {selectedProduct.variants.map((variant) => {
-                const active = variant.id === selectedVariant.id;
+            <label
+              htmlFor="custom-color-tone"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
+            >
+              Tone màu chủ đạo mong muốn *
+            </label>
+            <input
+              id="custom-color-tone"
+              type="text"
+              placeholder="Ví dụ: Trắng kem phối xanh lá bạc, hoặc làm giống màu ảnh mẫu..."
+              {...register('colorTone')}
+              className={cn(
+                'h-11 w-full border bg-white px-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none',
+                errors.colorTone ? 'border-[#B3261E]' : 'border-[#C4C4C4]'
+              )}
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {COLOR_TONE_SUGGESTIONS.map((tone) => {
+                const active = watchedColorTone === tone;
                 return (
                   <button
-                    key={variant.id}
+                    key={tone}
                     type="button"
                     onClick={() =>
-                      setValue('variantId', variant.id, { shouldValidate: true })
+                      setValue('colorTone', tone, { shouldValidate: true })
                     }
                     className={cn(
-                      'flex flex-col overflow-hidden border text-left transition-colors',
+                      'border px-2.5 py-1 text-[11px] transition-colors',
                       active
-                        ? 'border-black bg-[#F4F4F4]'
-                        : 'border-[#E0E0E0] bg-white hover:border-[#8C8C8C]'
+                        ? 'border-black bg-black text-white'
+                        : 'border-[#DCDCDC] bg-white text-[#444444] hover:border-black'
                     )}
                   >
-                    <div className="aspect-[3/4] w-full overflow-hidden bg-[#F4F4F4]">
-                      <img
-                        src={variant.thumbnail}
-                        alt={variant.name}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="flex items-center gap-1.5 px-2 py-2">
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 border border-black/15"
-                        style={{ backgroundColor: variant.color }}
-                      />
-                      <span className="truncate text-[11px] font-medium text-black">
-                        {variant.name}
-                      </span>
-                    </div>
+                    {tone}
                   </button>
                 );
               })}
             </div>
+            {errors.colorTone && (
+              <p className="mt-1 text-xs text-[#B3261E]">{errors.colorTone.message}</p>
+            )}
+          </div>
+
+          {/* Design Description */}
+          <div>
+            <label
+              htmlFor="custom-design-description"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
+            >
+              Mô tả chi tiết mẫu hoa bạn muốn shop thực hiện{' '}
+              {referenceImages.length === 0 ? '*' : '(tùy chọn)'}
+            </label>
+            <textarea
+              id="custom-design-description"
+              rows={4}
+              placeholder="Mô tả kiểu dáng (bó tay, bình gốm, giỏ mây), loại hoa yêu thích, kích thước mong muốn hoặc những điểm cần điều chỉnh so với ảnh mẫu..."
+              {...register('designDescription')}
+              className={cn(
+                'w-full resize-none border bg-white p-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none',
+                errors.designDescription ? 'border-[#B3261E]' : 'border-[#C4C4C4]'
+              )}
+            />
+            {errors.designDescription && (
+              <p className="mt-1 text-xs text-[#B3261E]">
+                {errors.designDescription.message}
+              </p>
+            )}
           </div>
         </section>
 
-        {/* Section 2 */}
+        {/* Section 2: Customer Info */}
         <section className="space-y-4">
           <h2 className="border-b border-black pb-2.5 text-[14px] font-bold uppercase tracking-[0.08em] text-black">
             2. Thông tin người đặt
@@ -399,7 +586,9 @@ export function BookingForm({
                 )}
               />
               {errors.customerName && (
-                <p className="mt-1 text-xs text-[#B3261E]">{errors.customerName.message}</p>
+                <p className="mt-1 text-xs text-[#B3261E]">
+                  {errors.customerName.message}
+                </p>
               )}
             </div>
 
@@ -421,7 +610,9 @@ export function BookingForm({
                 )}
               />
               {errors.phoneNumber && (
-                <p className="mt-1 text-xs text-[#B3261E]">{errors.phoneNumber.message}</p>
+                <p className="mt-1 text-xs text-[#B3261E]">
+                  {errors.phoneNumber.message}
+                </p>
               )}
             </div>
           </div>
@@ -449,7 +640,7 @@ export function BookingForm({
           </div>
         </section>
 
-        {/* Section 3 */}
+        {/* Section 3: Delivery & Card Note */}
         <section className="space-y-4">
           <h2 className="border-b border-black pb-2.5 text-[14px] font-bold uppercase tracking-[0.08em] text-black">
             3. Giao hoa & lời nhắn
@@ -473,7 +664,9 @@ export function BookingForm({
               )}
             />
             {errors.deliveryDate && (
-              <p className="mt-1 text-xs text-[#B3261E]">{errors.deliveryDate.message}</p>
+              <p className="mt-1 text-xs text-[#B3261E]">
+                {errors.deliveryDate.message}
+              </p>
             )}
           </div>
 
@@ -495,7 +688,9 @@ export function BookingForm({
               )}
             />
             {errors.deliveryAddress && (
-              <p className="mt-1 text-xs text-[#B3261E]">{errors.deliveryAddress.message}</p>
+              <p className="mt-1 text-xs text-[#B3261E]">
+                {errors.deliveryAddress.message}
+              </p>
             )}
           </div>
 
@@ -504,12 +699,12 @@ export function BookingForm({
               htmlFor="booking-notes"
               className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#666666]"
             >
-              Ghi chú / nội dung thiệp
+              Nội dung thiệp & ghi chú giờ giao
             </label>
             <textarea
               id="booking-notes"
-              rows={4}
-              placeholder="Khung giờ giao mong muốn, lời chúc viết trên thiệp, hoặc yêu cầu phối thêm..."
+              rows={3}
+              placeholder="Khung giờ giao mong muốn, lời chúc viết trên thiệp..."
               {...register('notes')}
               className="w-full resize-none border border-[#C4C4C4] bg-white p-3 text-sm text-black placeholder:text-[#8C8C8C] focus:border-black focus:outline-none"
             />
@@ -528,65 +723,77 @@ export function BookingForm({
           {isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Đang gửi yêu cầu...
+              Đang gửi yêu cầu mẫu riêng...
             </>
           ) : (
-            'Gửi yêu cầu đặt hoa'
+            'Gửi yêu cầu làm theo mẫu'
           )}
         </button>
 
         <p className="text-center text-xs text-[#666666]">
-          Không yêu cầu thanh toán trực tuyến. Tiệm sẽ gọi xác nhận trước khi thực hiện.
+          Không yêu cầu thanh toán trước. Tiệm sẽ xem ảnh mẫu và liên hệ báo giá trong 30 phút.
         </p>
       </div>
 
-      {/* Right: Sticky Flat Summary */}
+      {/* Right: Sticky Summary */}
       <aside className="lg:col-span-5">
         <div className="sticky top-20 border border-[#E0E0E0] bg-[#F4F4F4] p-5 sm:p-7">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#666666]">
-            Tóm tắt yêu cầu
+            Tóm tắt yêu cầu thiết kế
           </p>
 
-          <div className="mt-4 flex gap-4 border-b border-[#DCDCDC] pb-5">
-            <div className="aspect-[3/4] w-24 shrink-0 overflow-hidden bg-white sm:w-28">
-              <img
-                src={selectedVariant.thumbnail}
-                alt={`${selectedProduct.name} — ${selectedVariant.name}`}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <h3 className="text-[15px] font-bold leading-snug text-black">
-                {selectedProduct.name}
-              </h3>
-              <div className="flex items-center gap-1.5 text-xs text-[#555555]">
-                <span
-                  className="h-2.5 w-2.5 border border-black/15"
-                  style={{ backgroundColor: selectedVariant.color }}
-                />
-                <span>{selectedVariant.name}</span>
+          <div className="mt-4 border-b border-[#DCDCDC] pb-5">
+            {referenceImages.length > 0 ? (
+              <div className="grid grid-cols-3 gap-2.5">
+                {referenceImages.map((img) => (
+                  <div
+                    key={img.id}
+                    className="aspect-[3/4] overflow-hidden border border-[#DCDCDC] bg-white"
+                  >
+                    <img
+                      src={img.dataUrl}
+                      alt={img.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
               </div>
-              <p className="tabular-price pt-1 text-sm font-semibold text-black">
-                {formatPrice(selectedVariant.price)}
-              </p>
-              <p className="line-clamp-2 text-[12px] leading-relaxed text-[#666666]">
-                {selectedVariant.description}
-              </p>
-            </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center border border-dashed border-[#CCCCCC] bg-white px-4 py-8 text-center">
+                <Sparkles className="h-5 w-5 text-[#666666]" strokeWidth={1.5} />
+                <p className="mt-2.5 text-xs font-medium text-black">
+                  Chưa tải lên ảnh mẫu
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#666666]">
+                  Tải lên hình bó hoa, giỏ hoa hoặc bình hoa bạn thích để tiệm thiết kế sát nhất với
+                  mong muốn.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2.5 border-b border-[#DCDCDC] py-4 text-[13px]">
-            <div className="flex items-center justify-between text-[#555555]">
-              <span>Số lượng</span>
-              <span className="font-semibold text-black">{watchedQuantity}</span>
+            <div className="flex items-center justify-between gap-4 text-[#555555]">
+              <span>Dịp tặng</span>
+              <span className="font-semibold text-black">{watchedOccasion}</span>
             </div>
-            <div className="flex items-start justify-between gap-4 text-[#555555]">
+            <div className="flex items-center justify-between gap-4 text-[#555555]">
+              <span>Tone màu</span>
+              <span className="truncate font-semibold text-black">
+                {watchedColorTone || 'Chưa chọn'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-4 text-[#555555]">
+              <span>Ngân sách dự kiến</span>
+              <span className="font-semibold text-black">{watchedBudgetRange}</span>
+            </div>
+            <div className="flex items-center justify-between gap-4 text-[#555555]">
               <span className="flex shrink-0 items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-black" strokeWidth={1.6} />
-                Chuẩn bị
+                Ngày giao
               </span>
-              <span className="text-right text-xs text-black">
-                {selectedProduct.details.leadTime}
+              <span className="font-semibold text-black">
+                {formatDateVi(watchedDeliveryDate)}
               </span>
             </div>
             <div className="flex items-center justify-between text-[#555555]">
@@ -598,13 +805,10 @@ export function BookingForm({
             </div>
           </div>
 
-          <div className="mt-4 flex items-baseline justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#666666]">
-              Tạm tính
-            </span>
-            <span className="tabular-price text-2xl font-bold text-black">
-              {formatPrice(estimatedTotal)}
-            </span>
+          <div className="mt-4 space-y-1.5 text-[12px] text-[#555555]">
+            <p className="font-semibold text-black">Cam kết từ Mộc Hoa Atelier</p>
+            <p>• Tư vấn loại hoa tương đồng theo mùa & báo giá rõ ràng trước khi làm.</p>
+            <p>• Gửi ảnh thành phẩm thực tế để bạn duyệt trước khi giao.</p>
           </div>
         </div>
       </aside>

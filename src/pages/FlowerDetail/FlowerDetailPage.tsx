@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Clock, Flower2, ShieldCheck } from 'lucide-react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { DetailBookingModal } from '../../components/booking/DetailBookingModal';
 import { Accordion, type AccordionItem } from '../../components/common/Accordion';
 import { PageTransition } from '../../components/common/PageTransition';
 import { SectionHeading } from '../../components/common/SectionHeading';
@@ -16,7 +18,7 @@ import { formatPrice } from '../../utils/format';
 export function FlowerDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
   const product = flowerProducts.find((p) => p.slug === slug);
 
@@ -60,7 +62,7 @@ export function FlowerDetailPage() {
   };
 
   const handleBookNow = () => {
-    navigate(`/booking?product=${product.id}&variant=${selectedVariant.id}`);
+    setBookingModalOpen(true);
   };
 
   const relatedProducts = [
@@ -114,7 +116,8 @@ export function FlowerDetailPage() {
   ];
 
   return (
-    <PageTransition>
+    <>
+      <PageTransition>
       <section className="mx-auto max-w-[1440px] px-0 pb-16 pt-12 md:px-6 md:pt-20 lg:px-8">
         {/* Breadcrumb */}
         <nav
@@ -206,8 +209,8 @@ export function FlowerDetailPage() {
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </button>
                 <p className="mt-2 text-center text-[11px] text-[#666666]">
-                  Tự động điền mẫu <strong className="text-black">{product.name}</strong> (
-                  {selectedVariant.name})
+                  Mở biểu mẫu đặt ngay cho mẫu <strong className="text-black">{product.name}</strong>{' '}
+                  ({selectedVariant.name})
                 </p>
               </div>
 
@@ -275,5 +278,13 @@ export function FlowerDetailPage() {
         </button>
       </div>
     </PageTransition>
+
+      <DetailBookingModal
+        open={bookingModalOpen}
+        product={product}
+        initialVariantId={selectedVariant.id}
+        onClose={() => setBookingModalOpen(false)}
+      />
+    </>
   );
 }

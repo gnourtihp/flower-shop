@@ -6,6 +6,7 @@ import { CollectionsPage } from '../pages/Collections/CollectionsPage';
 import { ContactPage } from '../pages/Contact/ContactPage';
 import { FlowerDetailPage } from '../pages/FlowerDetail/FlowerDetailPage';
 import { HomePage } from '../pages/Home/HomePage';
+import { WishlistPage } from '../pages/Wishlist/WishlistPage';
 
 export function AppRoutes() {
   const location = useLocation();
@@ -19,6 +20,7 @@ export function AppRoutes() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/booking" element={<BookingPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </AnimatePresence>

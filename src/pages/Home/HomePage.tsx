@@ -5,9 +5,10 @@ import { PageTransition } from '../../components/common/PageTransition';
 import { ProductCard } from '../../components/products/ProductCard';
 import { getCategoryById } from '../../data/categories';
 import { flowerProducts } from '../../data/flowers';
+import { occasions } from '../../data/occasions';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import type { FlowerCategoryId } from '../../types/flower';
-import { assetUrl, formatPrice } from '../../utils/format';
+import { assetUrl, cn, formatPrice } from '../../utils/format';
 
 interface ShowcaseCardRef {
   productId: string;
@@ -28,19 +29,7 @@ interface HeroShowcaseSection {
   cards: ShowcaseCardRef[];
 }
 
-interface CategoryQuickItem {
-  id: FlowerCategoryId;
-  label: string;
-  image: string;
-}
-
-const CATEGORY_QUICK_ITEMS: CategoryQuickItem[] = [
-  { id: 'birthday', label: 'Hoa sinh nhật', image: assetUrl('/images/cat-birthday.jpg') },
-  { id: 'romantic', label: 'Hoa tình yêu', image: assetUrl('/images/cat-romantic.jpg') },
-  { id: 'wedding', label: 'Hoa cưới', image: assetUrl('/images/cat-wedding.jpg') },
-  { id: 'opening', label: 'Hoa khai trương', image: assetUrl('/images/cat-opening.jpg') },
-  { id: 'seasonal', label: 'Hoa theo mùa', image: assetUrl('/images/cat-seasonal.jpg') },
-];
+const featuredOccasions = occasions.filter((item) => item.featured);
 
 const HOME_SHOWCASES: HeroShowcaseSection[] = [
   {
@@ -184,55 +173,60 @@ export function HomePage() {
               Thiết kế hoa tươi tối giản theo mùa. Tuyển chọn mỗi sáng và kết thủ công gửi trao trọn
               vẹn cảm xúc.
             </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                to="/collections"
-                id="hero-cta-collections"
-                className="inline-flex h-11 items-center gap-2 bg-white px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-black transition-colors hover:bg-[#EAEAEA]"
-              >
-                Khám phá ngay
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-              </Link>
-              <Link
-                to="/booking"
-                id="hero-cta-booking"
-                className="inline-flex h-11 items-center border border-white/80 bg-black/20 px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-black"
-              >
-                Đặt hoa ngay
-              </Link>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Shop by Category Strip (Uniqlo floating cutout style) */}
-      <section id="shop-by-category" className="w-full bg-white py-8 sm:py-10 md:py-12">
-        <div className="mx-auto max-w-[1440px]">
-          <h2 className="px-4 text-[18px] font-medium tracking-[-0.01em] text-[#1B1B1B] sm:px-6 sm:text-[22px] lg:px-8">
-            Tìm theo danh mục
+      {/* 2. Shop by Occasion Grid (3 cols on mobile, 6 cols on desktop) */}
+      <section id="shop-by-occasion" className="w-full bg-white py-8 sm:py-10 md:py-12">
+        <div className="mx-auto max-w-[980px] px-4 sm:px-6 lg:px-8">
+          <h2 className="text-[18px] tracking-[-0.01em] text-[#1B1B1B] sm:text-[22px]">
+            Tim theo dịp tặng hoa
           </h2>
 
-          <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mt-6 sm:px-6 md:grid md:grid-cols-5 md:gap-4 lg:gap-8 lg:px-8">
-            {CATEGORY_QUICK_ITEMS.map((item) => (
-              <Link
-                key={item.id}
-                to={`/collections?category=${item.id}`}
-                id={`quick-cat-${item.id}`}
-                className="group flex w-[30vw] min-w-[108px] max-w-[136px] shrink-0 flex-col items-center text-center md:w-auto md:min-w-0 md:max-w-none"
-              >
-                <div className="aspect-square w-full overflow-hidden bg-white p-1.5 sm:p-2 md:p-3">
-                  <img
-                    src={item.image}
-                    alt={item.label}
-                    className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.05]"
-                  />
-                </div>
-                <span className="mt-1.5 text-[11px] font-medium uppercase leading-snug tracking-[0.04em] text-[#1B1B1B] group-hover:underline sm:text-[12px]">
-                  {item.label}
-                </span>
-              </Link>
-            ))}
+          <div className="mt-5 grid grid-cols-3 gap-2.5 sm:mt-6 sm:gap-4 md:grid-cols-6 lg:gap-6">
+            {featuredOccasions.map((item) => {
+              const isCutout = item.image.endsWith('.png');
+              return (
+                <Link
+                  key={item.id}
+                  to={`/collections?occasion=${item.id}`}
+                  id={`quick-occasion-${item.id}`}
+                  className="group flex flex-col items-center text-center"
+                >
+                  <div
+                    className={cn(
+                      'aspect-[4/3] w-full overflow-hidden',
+                      isCutout ? 'bg-white p-1.5' : 'bg-[#F4F4F4]'
+                    )}
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      loading="lazy"
+                      className={cn(
+                        'h-full w-full object-center transition-transform duration-300 ease-out group-hover:scale-[1.04]',
+                        isCutout ? 'object-contain' : 'object-cover'
+                      )}
+                    />
+                  </div>
+                  <span className="mt-2 text-[11px] uppercase leading-snug tracking-[0.04em] text-[#1B1B1B] sm:text-[12px]">
+                    {item.name}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mt-7 flex justify-center">
+            <Link
+              to="/collections"
+              id="occasion-view-all-btn"
+              className="inline-flex h-10 items-center gap-2 border border-black rounded-full bg-white px-6 text-[11px] font-semibold uppercase tracking-[0.1em] text-black transition-colors"
+            >
+              Xem tất cả danh mục
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Link>
           </div>
         </div>
       </section>
@@ -254,7 +248,12 @@ export function HomePage() {
         return (
           <section key={showcase.id} id={showcase.id} className="w-full bg-white">
             {/* Full-bleed edge-to-edge hero banner */}
-            <div className="group relative h-[68svh] min-h-[440px] w-full overflow-hidden bg-[#1B1B1B] md:h-[70vh] md:min-h-[520px] md:max-h-[720px]">
+            <Link
+              to={`/collections?category=${showcase.categoryId}`}
+              id={`${showcase.id}-cta`}
+              aria-label={`${showcase.title} — ${showcase.ctaLabel}`}
+              className="group relative block h-[68svh] min-h-[440px] w-full overflow-hidden bg-[#1B1B1B] md:h-[70vh] md:min-h-[520px] md:max-h-[720px]"
+            >
               <img
                 src={showcase.image}
                 alt={`${showcase.title} — Mộc Hoa Atelier`}
@@ -266,7 +265,7 @@ export function HomePage() {
               {/* Legible directional scrim that keeps right-side florals bright and pure */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/38 to-black/14 md:bg-gradient-to-r md:from-black/62 md:via-black/26 md:to-transparent" />
 
-              <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-end px-5 pb-11 sm:px-8 md:items-center md:pb-0 lg:px-10">
+              <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-end px-5 pb-11 sm:px-8  md:pb-15 lg:px-10">
                 <div className="max-w-lg text-white">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/85">
                     {showcase.eyebrow}
@@ -280,31 +279,12 @@ export function HomePage() {
                   <p className="tabular-price mt-3 text-[14px] font-bold text-white sm:text-[15px]">
                     Từ {formatPrice(minPrice)}
                   </p>
-
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Link
-                      to={`/collections?category=${showcase.categoryId}`}
-                      id={`${showcase.id}-cta`}
-                      className="inline-flex h-11 items-center gap-2 bg-white px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-black transition-colors hover:bg-[#EAEAEA]"
-                    >
-                      {showcase.ctaLabel}
-                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-                    </Link>
-                    {showcase.secondaryLabel && showcase.secondaryTo && (
-                      <Link
-                        to={showcase.secondaryTo}
-                        className="inline-flex h-11 items-center border border-white/80 bg-black/25 px-6 text-[12px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-black"
-                      >
-                        {showcase.secondaryLabel}
-                      </Link>
-                    )}
-                  </div>
                 </div>
               </div>
-            </div>
+            </Link>
 
             {/* 4 products on 1 compact row directly beneath the banner */}
-            <div className="mx-auto max-w-[1440px] px-2.5 py-6 sm:px-4 sm:py-8 lg:px-5 lg:py-10">
+            <div className="mx-auto max-w-[1440px] px-2.5 pt-3 pb-9 sm:px-4 sm:pt-4 sm:pb-12 lg:px-5 lg:py-10 lg:pt-6 lg:pb-16">
               <div className="grid grid-cols-2 gap-x-2 gap-y-6 sm:gap-x-2.5 lg:grid-cols-4 lg:gap-x-3">
                 {cards.map(({ product, variantId }) => (
                   <ProductCard
@@ -367,7 +347,7 @@ export function HomePage() {
       {/* Clean Monochrome CTA Strip */}
       <section className="relative overflow-hidden bg-black text-white">
         <img
-          src={assetUrl('/images/cta-floral.jpg')}
+          src={assetUrl('/images/banner-seasonal.jpg')}
           alt="Đặt thiết kế hoa theo yêu cầu"
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover object-right opacity-55"

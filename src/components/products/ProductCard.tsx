@@ -1,6 +1,7 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useWishlist } from '../../hooks/useWishlist';
 import { getCategoryById } from '../../data/categories';
 import type { FlowerProduct } from '../../types/flower';
 import { cn, formatPrice, getPriceRange } from '../../utils/format';
@@ -72,6 +73,13 @@ export function ProductCard({
   const hasMultipleVariants = totalVariants > 1;
 
   const category = getCategoryById(product.category);
+  const {
+    isWishlisted,
+    addToWishlist,
+    removeFromWishlist,
+    openWishlistModal,
+  } = useWishlist();
+  const wishlisted = isWishlisted(product.id, selectedVariant.id);
   const detailUrl = `/flowers/${product.slug}?variant=${selectedVariant.id}`;
   const activeBadge = badge ?? product.badge;
   const showExactPrice =
@@ -233,7 +241,7 @@ export function ProductCard({
         {activeBadge && (
           <span
             className={cn(
-              'pointer-events-none absolute left-2 top-2 z-10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] sm:left-2.5 sm:top-2.5',
+              'pointer-events-none absolute left-2 top-2 leading-none rounded-md z-10 px-2 py-1 text-[11px] tracking-[0.06em] sm:left-2.5 sm:top-2.5',
               getBadgeClasses(activeBadge)
             )}
           >
@@ -248,17 +256,17 @@ export function ProductCard({
               type="button"
               onClick={(e) => stepVariant(-1, e)}
               aria-label={`Phiên bản trước của ${product.name}`}
-              className="pointer-events-none absolute left-1.5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black opacity-0 backdrop-blur-xs transition-all duration-200 hover:bg-white group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 sm:left-2 sm:h-8 sm:w-8"
+              className="pointer-events-none absolute left-1.5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full  text-white opacity-0  transition-all duration-200  group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 sm:left-2 sm:h-8 sm:w-8"
             >
-              <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
+              <ChevronLeft className="h-6 w-6" strokeWidth={1.75} />
             </button>
             <button
               type="button"
               onClick={(e) => stepVariant(1, e)}
               aria-label={`Phiên bản tiếp theo của ${product.name}`}
-              className="pointer-events-none absolute right-1.5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black opacity-0 backdrop-blur-xs transition-all duration-200 hover:bg-white group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 sm:right-2 sm:h-8 sm:w-8"
+              className="pointer-events-none absolute right-1.5 top-1/2 z-20 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full  text-white opacity-0  transition-all duration-200  group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 sm:right-2 sm:h-8 sm:w-8"
             >
-              <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+              <ChevronRight className="h-6 w-6" strokeWidth={1.75} />
             </button>
           </>
         )}
@@ -321,12 +329,50 @@ export function ProductCard({
           {category?.name}
         </span>
 
-        <Link
-          to={detailUrl}
-          className="line-clamp-1 text-[13px] font-medium leading-snug text-[#1B1B1B] transition-colors hover:underline sm:text-[14px]"
-        >
-          {product.name}
-        </Link>
+        <div className="flex items-start justify-between gap-2">
+          <Link
+            to={detailUrl}
+            className="line-clamp-1 flex-1 text-[13px] font-medium leading-snug text-[#1B1B1B] transition-colors hover:underline sm:text-[14px]"
+          >
+            {product.name}
+          </Link>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (wishlisted) {
+                removeFromWishlist(product.id, selectedVariant.id);
+                return;
+              }
+              if (hasMultipleVariants) {
+                openWishlistModal(product, selectedVariant.id, (chosenVariantId) => {
+                  setSkipTransition(true);
+                  setHoveredVariantId(null);
+                  setSelectedVariantId(chosenVariantId);
+                });
+                return;
+              }
+              addToWishlist(product.id, selectedVariant.id);
+            }}
+            aria-label={
+              wishlisted
+                ? `Bỏ ${product.name} (${selectedVariant.name}) khỏi danh sách yêu thích`
+                : `Thêm ${product.name} vào danh sách yêu thích`
+            }
+            aria-pressed={wishlisted}
+            className="flex h-5 w-5 shrink-0 items-center justify-center text-[#757575] transition-transform hover:text-black active:scale-90"
+          >
+            <Heart
+              className={cn(
+                'h-4 w-4 transition-colors',
+                wishlisted && 'fill-[#D92D20] text-[#D92D20]'
+              )}
+              strokeWidth={1.75}
+            />
+          </button>
+        </div>
 
         <div className="mt-1 flex items-baseline justify-between gap-2">
           <span className="tabular-price text-[14px] font-bold text-black sm:text-[15px]">

@@ -5,6 +5,29 @@ export type FlowerCategoryId =
   | 'opening'
   | 'seasonal';
 
+export type FlowerOccasionId =
+  | 'christmas'
+  | 'graduation'
+  | 'valentine'
+  | 'birthday'
+  | 'opening'
+  | 'wedding'
+  | 'housewarming'
+  | 'gratitude'
+  | 'anniversary'
+  | 'womens-day'
+  | 'teachers-day'
+  | 'tet';
+
+export interface FlowerOccasion {
+  id: FlowerOccasionId;
+  name: string;
+  description: string;
+  image: string;
+  featured: boolean;
+  productIds: string[];
+}
+
 export interface FlowerCategory {
   id: FlowerCategoryId;
   slug: string;
@@ -65,6 +88,7 @@ export interface BookingRequestPayload {
   quantity: number;
   deliveryDate: string;
   deliveryAddress: string;
+  customizeDesign?: boolean;
   notes?: string;
 }
 
@@ -72,6 +96,32 @@ export interface BookingSubmissionResult {
   bookingCode: string;
   submittedAt: string;
   payload: BookingRequestPayload;
+}
+
+export interface CustomReferenceImage {
+  id: string;
+  name: string;
+  dataUrl: string;
+}
+
+export interface CustomBookingRequestPayload {
+  customerName: string;
+  phoneNumber: string;
+  email?: string;
+  occasion: string;
+  colorTone: string;
+  budgetRange: string;
+  designDescription: string;
+  referenceImages: CustomReferenceImage[];
+  deliveryDate: string;
+  deliveryAddress: string;
+  notes?: string;
+}
+
+export interface CustomBookingSubmissionResult {
+  bookingCode: string;
+  submittedAt: string;
+  payload: CustomBookingRequestPayload;
 }
 
 export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name-asc' | 'newest';
