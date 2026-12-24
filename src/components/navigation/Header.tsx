@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { categories } from '../../data/categories';
 import { cn } from '../../utils/format';
 
@@ -102,31 +102,8 @@ export function Header({ onOpenSearch }: HeaderProps) {
           })}
         </nav>
 
-        {/* Right: Utility links + Search + Booking CTA */}
-        <div className="hidden items-center gap-5 md:flex">
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              cn(
-                'text-[12px] font-medium tracking-[0.02em] transition-opacity hover:opacity-100',
-                isActive ? 'underline underline-offset-4 opacity-100' : 'opacity-80'
-              )
-            }
-          >
-            Về chúng tôi
-          </NavLink>
-          <NavLink
-            to="/contact"
-            className={({ isActive }) =>
-              cn(
-                'text-[12px] font-medium tracking-[0.02em] transition-opacity hover:opacity-100',
-                isActive ? 'underline underline-offset-4 opacity-100' : 'opacity-80'
-              )
-            }
-          >
-            Liên hệ
-          </NavLink>
-
+        {/* Right: Search + Booking CTA */}
+        <div className="hidden items-center gap-3 md:flex">
           <button
             id="header-search-btn"
             type="button"

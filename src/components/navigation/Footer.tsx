@@ -112,7 +112,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="border-t border-[#E0E0E0] bg-[#F4F4F4] text-[#1B1B1B]">
+    <footer className="border-t border-[#E0E0E0] bg-[#F4F4F4] pb-16 text-[#1B1B1B] md:pb-0">
       <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 md:py-14 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
           {/* Brand block */}

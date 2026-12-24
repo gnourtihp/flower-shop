@@ -15,7 +15,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     <div className="flex min-h-screen flex-col bg-white text-[#1B1B1B]">
       <Header onOpenSearch={() => setSearchOpen(true)} />
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <main className="flex-1 pb-14 md:pb-0">{children}</main>
+      <main className="flex-1">{children}</main>
       <Footer />
       <BottomNav onOpenSearch={() => setSearchOpen(true)} />
     </div>
